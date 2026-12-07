@@ -1,10 +1,10 @@
 """HTTP endpoints for triggering TrendLens AI research operations."""
 
-from fastapi import APIRouter, status
 from fastapi.responses import StreamingResponse
 
 from app.schemas.research import ResearchRequest, ResearchResponse
 from app.services.research_service import research_service
+from fastapi import APIRouter, status
 
 router = APIRouter()
 
