@@ -10,6 +10,8 @@ import (
 )
 
 type UserRepository interface {
+	CreateUser(ctx context.Context, user *model.User) error
+	GetUserByEmail(ctx context.Context, email string) (*model.User, error)
 	GetUserByID(ctx context.Context, id uuid.UUID) (*model.User, error)
 	GetCreatorSettingsByUserID(ctx context.Context, userID uuid.UUID) (*model.CreatorSettings, error)
 	UpsertCreatorSettings(ctx context.Context, settings *model.CreatorSettings) error
@@ -21,6 +23,23 @@ type userRepository struct {
 
 func NewUserRepository(db *gorm.DB) UserRepository {
 	return &userRepository{db: db}
+}
+
+func (r *userRepository) CreateUser(ctx context.Context, user *model.User) error {
+	return r.db.WithContext(ctx).Create(&user).Error
+}
+
+func (r *userRepository) GetUserByEmail(ctx context.Context, email string) (*model.User, error) {
+	var user model.User
+
+	err := r.db.WithContext(ctx).Where("email = ?", email).First(&user).Error
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &user, nil
+
 }
 
 func (r *userRepository) GetUserByID(ctx context.Context, id uuid.UUID) (*model.User, error) {
