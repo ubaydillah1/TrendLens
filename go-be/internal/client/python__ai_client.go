@@ -20,7 +20,7 @@ type PythonAIClient struct {
 func NewPythonAIClient() *PythonAIClient {
 	baseURL := os.Getenv("PY_BE_URL")
 	if baseURL == "" {
-		baseURL = "http://127.0.0.1:8000"
+		baseURL = "http://127.0.0.1:8001"
 	}
 
 	return &PythonAIClient{
