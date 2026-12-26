@@ -15,8 +15,6 @@ import (
 	"gorm.io/gorm"
 )
 
-var ErrForbidden = errors.New("forbidden: you do not have access to this report")
-
 type ResearchService interface {
 	TriggerResearch(ctx context.Context, userID uuid.UUID, req dto.ResearchTriggerRequest) (*model.ResearchReport, error)
 	GetLatestReport(ctx context.Context, userID uuid.UUID) (*model.ResearchReport, error)

@@ -19,7 +19,7 @@ type UserLoginRequest struct {
 }
 
 type AuthResponse struct {
-	Token string       `json:"token"`
+	Token *string      `json:"token"`
 	User  UserResponse `json:"user"`
 }
 
