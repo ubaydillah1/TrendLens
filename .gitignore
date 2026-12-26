@@ -29,6 +29,8 @@ Thumbs.db
 # Build Artifacts (Python & Go)
 dist/
 build/
+tmp/
+*/tmp/
 *.egg-info/
 *.exe
 *.exe~
