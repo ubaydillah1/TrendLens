@@ -61,7 +61,34 @@ func main() {
 		})
 	})
 
-	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+	swaggerUser := os.Getenv("SWAGGER_USER")
+	if swaggerUser == "" {
+		swaggerUser = "admin"
+	}
+	swaggerPass := os.Getenv("SWAGGER_PASS")
+
+	swaggerHandlers := []gin.HandlerFunc{}
+	if swaggerPass != "" {
+		swaggerHandlers = append(swaggerHandlers, gin.BasicAuth(gin.Accounts{
+			swaggerUser: swaggerPass,
+		}))
+	}
+	swaggerHandlers = append(swaggerHandlers, func(c *gin.Context) {
+		if c.Param("any") == "/" || c.Param("any") == "" {
+			c.Redirect(http.StatusMovedPermanently, "/swagger/index.html")
+			return
+		}
+		ginSwagger.WrapHandler(swaggerFiles.Handler)(c)
+	})
+	r.GET("/swagger/*any", swaggerHandlers...)
+
+	r.NoRoute(func(c *gin.Context) {
+		c.JSON(http.StatusNotFound, gin.H{
+			"error":  "route not found",
+			"method": c.Request.Method,
+			"path":   c.Request.URL.Path,
+		})
+	})
 
 	v1 := r.Group("/api/v1")
 	{
