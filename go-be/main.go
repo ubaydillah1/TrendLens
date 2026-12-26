@@ -1,17 +1,46 @@
 package main
 
 import (
+	"log"
 	"net/http"
+	"os"
 
 	"trendlens-core/config"
+	"trendlens-core/internal/client"
+	"trendlens-core/internal/handler"
+	"trendlens-core/internal/middleware"
+	"trendlens-core/internal/repository"
+	"trendlens-core/internal/service"
 
 	"github.com/gin-gonic/gin"
 )
 
 func main() {
-	// Initialize database connection (Schema managed via migrations/)
+	// Initialize database connection (loads .env via config.ConnectDB)
 	db := config.ConnectDB()
-	_ = db
+
+	jwtSecret := os.Getenv("JWT_SECRET")
+	if jwtSecret == "" {
+		log.Fatal("JWT_SECRET environment variable is required")
+	}
+
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
+	secureCookie := os.Getenv("COOKIE_SECURE") == "true"
+
+	// Initialize repositories, clients, services, and handlers
+	userRepo := repository.NewUserRepository(db)
+	researchRepo := repository.NewResearchRepository(db)
+	aiClient := client.NewPythonAIClient()
+
+	userService := service.NewUserService(userRepo, jwtSecret)
+	researchService := service.NewResearchService(researchRepo, userRepo, aiClient)
+
+	userHandler := handler.NewUserHandler(userService, secureCookie)
+	researchHandler := handler.NewResearchHandler(researchService)
 
 	r := gin.Default()
 
@@ -22,5 +51,33 @@ func main() {
 		})
 	})
 
-	r.Run(":8080")
+	v1 := r.Group("/api/v1")
+	{
+		auth := v1.Group("/auth")
+		{
+			auth.POST("/register", userHandler.Register)
+			auth.POST("/login", userHandler.Login)
+			auth.POST("/logout", userHandler.Logout)
+		}
+
+		protected := v1.Group("")
+		protected.Use(middleware.AuthMiddleware(jwtSecret))
+		{
+			protected.GET("/me", userHandler.GetProfile)
+			protected.GET("/settings", userHandler.GetCreatorSettings)
+			protected.PUT("/settings", userHandler.UpdateCreatorSettings)
+
+			research := protected.Group("/research")
+			{
+				research.POST("/trigger", researchHandler.TriggerResearch)
+				research.GET("/latest", researchHandler.GetLatestReport)
+				research.GET("/history", researchHandler.GetReportHistory)
+				research.GET("/:id", researchHandler.GetReportByID)
+			}
+		}
+	}
+
+	if err := r.Run(":" + port); err != nil {
+		log.Fatalf("Failed to start server: %v", err)
+	}
 }
