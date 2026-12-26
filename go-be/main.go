@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"trendlens-core/config"
+	_ "trendlens-core/docs"
 	"trendlens-core/internal/client"
 	"trendlens-core/internal/handler"
 	"trendlens-core/internal/middleware"
@@ -13,8 +14,17 @@ import (
 	"trendlens-core/internal/service"
 
 	"github.com/gin-gonic/gin"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
+// @title           TrendLens Core API
+// @version         1.0
+// @description     Core backend service for TrendLens (Auth, Creator Settings, Research Orchestration).
+// @BasePath        /api/v1
+// @securityDefinitions.apikey CookieAuth
+// @in              cookie
+// @name            access_token
 func main() {
 	// Initialize database connection (loads .env via config.ConnectDB)
 	db := config.ConnectDB()
@@ -50,6 +60,8 @@ func main() {
 			"database": "connected",
 		})
 	})
+
+	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
 	v1 := r.Group("/api/v1")
 	{

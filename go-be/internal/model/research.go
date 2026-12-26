@@ -24,9 +24,9 @@ type ContentIdea struct {
 	ReportID               uuid.UUID                   `gorm:"type:uuid;index;not null" json:"report_id"`
 	Category               string                      `json:"category"`
 	TopicTitle             string                      `gorm:"type:text" json:"topic_title"`
-	ViralHooks             datatypes.JSONSlice[string] `gorm:"type:jsonb" json:"viral_hooks"`
+	ViralHooks             datatypes.JSONSlice[string] `gorm:"type:jsonb" json:"viral_hooks" swaggertype:"array,string"`
 	VisualHookDirection    string                      `gorm:"type:text" json:"visual_hook_direction"`
-	ContentOutline         datatypes.JSONSlice[string] `gorm:"type:jsonb" json:"content_outline"`
+	ContentOutline         datatypes.JSONSlice[string] `gorm:"type:jsonb" json:"content_outline" swaggertype:"array,string"`
 	TechnicalDatapoint     string                      `gorm:"type:text" json:"technical_datapoint"`
 	EngagementCTA          string                      `gorm:"type:text" json:"engagement_cta"`
 	WhyItWorks             string                      `gorm:"type:text" json:"why_it_works"`

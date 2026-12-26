@@ -1,0 +1,468 @@
+basePath: /api/v1
+definitions:
+  dto.ResearchTriggerRequest:
+    properties:
+      niche:
+        type: string
+      user_positioning:
+        type: string
+    type: object
+  dto.UpdateCreatorSettingsRequest:
+    properties:
+      niche:
+        type: string
+      schedule_hour:
+        maximum: 23
+        minimum: 0
+        type: integer
+      user_positioning:
+        type: string
+    required:
+    - niche
+    - user_positioning
+    type: object
+  dto.UserLoginRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  dto.UserRegisterRequest:
+    properties:
+      email:
+        type: string
+      name:
+        minLength: 2
+        type: string
+      password:
+        minLength: 6
+        type: string
+    required:
+    - email
+    - name
+    - password
+    type: object
+  model.ContentIdea:
+    properties:
+      category:
+        type: string
+      community_discussion_url:
+        type: string
+      content_outline:
+        items:
+          type: string
+        type: array
+      created_at:
+        type: string
+      engagement_cta:
+        type: string
+      id:
+        type: string
+      inspiration_video_url:
+        type: string
+      news_source_url:
+        type: string
+      report_id:
+        type: string
+      source_technical_topic:
+        type: string
+      technical_datapoint:
+        type: string
+      topic_title:
+        type: string
+      viral_hooks:
+        items:
+          type: string
+        type: array
+      visual_hook_direction:
+        type: string
+      why_it_works:
+        type: string
+    type: object
+  model.CreatorSettings:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: string
+      niche:
+        type: string
+      schedule_hour:
+        type: integer
+      updated_at:
+        type: string
+      user_id:
+        type: string
+      user_positioning:
+        type: string
+    type: object
+  model.ResearchReport:
+    properties:
+      created_at:
+        type: string
+      date:
+        type: string
+      id:
+        type: string
+      ideas:
+        items:
+          $ref: '#/definitions/model.ContentIdea'
+        type: array
+      target_niche:
+        type: string
+      updated_at:
+        type: string
+      user_id:
+        type: string
+      user_positioning:
+        type: string
+    type: object
+  model.User:
+    properties:
+      created_at:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      reports:
+        items:
+          $ref: '#/definitions/model.ResearchReport'
+        type: array
+      role:
+        $ref: '#/definitions/model.UserRole'
+      settings:
+        $ref: '#/definitions/model.CreatorSettings'
+      updated_at:
+        type: string
+    type: object
+  model.UserRole:
+    enum:
+    - user
+    - admin
+    type: string
+    x-enum-varnames:
+    - RoleUser
+    - RoleAdmin
+info:
+  contact: {}
+  description: Core backend service for TrendLens (Auth, Creator Settings, Research
+    Orchestration).
+  title: TrendLens Core API
+  version: "1.0"
+paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Login payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UserLoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Login and set HttpOnly JWT cookie
+      tags:
+      - Auth
+  /auth/logout:
+    post:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Clear authentication cookie
+      tags:
+      - Auth
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Register payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UserRegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Register a new user
+      tags:
+      - Auth
+  /me:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.User'
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Get current user profile
+      tags:
+      - User
+  /research/{id}:
+    get:
+      parameters:
+      - description: Report UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.ResearchReport'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Get research report by ID
+      tags:
+      - Research
+  /research/history:
+    get:
+      parameters:
+      - description: Page size (default 10, max 50)
+        in: query
+        name: limit
+        type: integer
+      - description: Offset (default 0)
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.ResearchReport'
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: List research report history
+      tags:
+      - Research
+  /research/latest:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.ResearchReport'
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Get latest research report
+      tags:
+      - Research
+  /research/trigger:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Optional niche/positioning overrides
+        in: body
+        name: request
+        schema:
+          $ref: '#/definitions/dto.ResearchTriggerRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.ResearchReport'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Trigger AI research pipeline via py-be
+      tags:
+      - Research
+  /settings:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.CreatorSettings'
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Get creator settings
+      tags:
+      - Settings
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Creator settings payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateCreatorSettingsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.CreatorSettings'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Create or update creator settings
+      tags:
+      - Settings
+securityDefinitions:
+  CookieAuth:
+    in: cookie
+    name: access_token
+    type: apiKey
+swagger: "2.0"

@@ -25,6 +25,17 @@ func NewResearchHandler(researchService service.ResearchService) *ResearchHandle
 	}
 }
 
+// TriggerResearch godoc
+// @Summary      Trigger AI research pipeline via py-be
+// @Tags         Research
+// @Accept       json
+// @Produce      json
+// @Security     CookieAuth
+// @Param        request  body      dto.ResearchTriggerRequest  false  "Optional niche/positioning overrides"
+// @Success      201      {object}  model.ResearchReport
+// @Failure      400      {object}  map[string]string
+// @Failure      401      {object}  map[string]string
+// @Router       /research/trigger [post]
 func (h *ResearchHandler) TriggerResearch(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
@@ -47,6 +58,15 @@ func (h *ResearchHandler) TriggerResearch(c *gin.Context) {
 	c.JSON(http.StatusCreated, report)
 }
 
+// GetLatestReport godoc
+// @Summary      Get latest research report
+// @Tags         Research
+// @Produce      json
+// @Security     CookieAuth
+// @Success      200  {object}  model.ResearchReport
+// @Failure      401  {object}  map[string]string
+// @Failure      404  {object}  map[string]string
+// @Router       /research/latest [get]
 func (h *ResearchHandler) GetLatestReport(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
@@ -67,6 +87,16 @@ func (h *ResearchHandler) GetLatestReport(c *gin.Context) {
 	c.JSON(http.StatusOK, report)
 }
 
+// GetReportHistory godoc
+// @Summary      List research report history
+// @Tags         Research
+// @Produce      json
+// @Security     CookieAuth
+// @Param        limit   query     int  false  "Page size (default 10, max 50)"
+// @Param        offset  query     int  false  "Offset (default 0)"
+// @Success      200     {array}   model.ResearchReport
+// @Failure      401     {object}  map[string]string
+// @Router       /research/history [get]
 func (h *ResearchHandler) GetReportHistory(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
@@ -86,6 +116,18 @@ func (h *ResearchHandler) GetReportHistory(c *gin.Context) {
 	c.JSON(http.StatusOK, reports)
 }
 
+// GetReportByID godoc
+// @Summary      Get research report by ID
+// @Tags         Research
+// @Produce      json
+// @Security     CookieAuth
+// @Param        id   path      string  true  "Report UUID"
+// @Success      200  {object}  model.ResearchReport
+// @Failure      400  {object}  map[string]string
+// @Failure      401  {object}  map[string]string
+// @Failure      403  {object}  map[string]string
+// @Failure      404  {object}  map[string]string
+// @Router       /research/{id} [get]
 func (h *ResearchHandler) GetReportByID(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
