@@ -37,4 +37,5 @@ export interface ResearchReport {
 export interface ResearchTriggerRequest {
   niche?: string;
   user_positioning?: string;
+  language?: "id" | "en";
 }

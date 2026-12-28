@@ -1,35 +1,44 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { Check, Loader2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { AppShell } from "@/components/common/app-shell";
 import { ErrorState } from "@/components/common/state-blocks";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { TriggerResearchModal } from "@/features/research/components/trigger-research-modal";
 import { ApiError } from "@/lib/api";
 import { useSettings, useUpdateSettings } from "../queries/use-settings";
+import type { OutputLanguage } from "../types/settings.types";
 
 export function PositioningSettingsView() {
+  const router = useRouter();
   const { data: settings, isPending, error, refetch } = useSettings();
   const updateSettings = useUpdateSettings();
 
   const [nicheDraft, setNicheDraft] = useState<string | null>(null);
   const [positioningDraft, setPositioningDraft] = useState<string | null>(null);
-  const [scheduleHourDraft, setScheduleHourDraft] = useState<number | null>(null);
+  const [languageDraft, setLanguageDraft] = useState<OutputLanguage | null>(
+    null,
+  );
+  const [scheduleHourDraft, setScheduleHourDraft] = useState<number | null>(
+    null,
+  );
   const [savedNotice, setSavedNotice] = useState(false);
+  const [triggerOpen, setTriggerOpen] = useState(false);
 
   const isNotConfiguredYet =
     error instanceof ApiError && error.status === 404;
 
-  const niche =
-    nicheDraft ?? settings?.niche ?? "AI & Software Engineering";
+  const niche = nicheDraft ?? settings?.niche ?? "AI & Software Engineering";
   const positioning =
     positioningDraft ??
     settings?.user_positioning ??
     "Pragmatic Senior Backend Engineer, skeptical of AI hype, focuses on real architecture and cost efficiency";
+  const language: OutputLanguage = languageDraft ?? settings?.language ?? "id";
   const scheduleHour = scheduleHourDraft ?? settings?.schedule_hour ?? 6;
 
   const handleSubmit = async (e: FormEvent) => {
@@ -38,21 +47,22 @@ export function PositioningSettingsView() {
     await updateSettings.mutateAsync({
       niche,
       user_positioning: positioning,
+      language,
       schedule_hour: Number(scheduleHour),
     });
     setSavedNotice(true);
   };
 
   return (
-    <AppShell>
+    <>
       <div className="max-w-2xl space-y-5">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-[#0D0D0F]">
             Creator positioning
           </h1>
           <p className="text-xs text-zinc-600 mt-1">
-            Define your niche and persona so every AI synthesis matches your
-            voice.
+            Define your default niche, persona, and output language so every AI
+            synthesis matches your voice.
           </p>
         </div>
 
@@ -93,11 +103,12 @@ export function PositioningSettingsView() {
                 <Skeleton className="h-28 w-full rounded-[10px]" />
               </div>
               <div className="space-y-2">
+                <Skeleton className="h-3.5 w-32" />
+                <Skeleton className="h-10 w-72 rounded-lg" />
+              </div>
+              <div className="space-y-2">
                 <Skeleton className="h-3.5 w-36" />
                 <Skeleton className="h-11 w-32 rounded-[10px]" />
-              </div>
-              <div className="flex justify-end pt-2">
-                <Skeleton className="h-10 w-36 rounded-lg" />
               </div>
             </div>
           ) : (
@@ -134,6 +145,44 @@ export function PositioningSettingsView() {
               </div>
 
               <div className="space-y-1.5">
+                <span className="text-xs font-semibold text-[#0D0D0F] block">
+                  Default Output Language
+                </span>
+                <div
+                  role="radiogroup"
+                  aria-label="Default output language"
+                  className="grid grid-cols-2 gap-2 max-w-sm"
+                >
+                  {(
+                    [
+                      { value: "id", label: "Bahasa Indonesia" },
+                      { value: "en", label: "English" },
+                    ] as const
+                  ).map((opt) => {
+                    const active = language === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => {
+                          setSavedNotice(false);
+                          setLanguageDraft(opt.value);
+                        }}
+                        className={`h-10 rounded-lg border text-xs font-semibold transition-colors ${active
+                          ? "bg-[#0D0D0F] text-white border-[#0D0D0F]"
+                          : "bg-white text-zinc-700 border-[#E4E4E7] hover:border-zinc-300"
+                          }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
                 <Label htmlFor="settings-schedule-hour">
                   Daily Schedule Hour (0 to 23)
                 </Label>
@@ -163,16 +212,26 @@ export function PositioningSettingsView() {
                 </p>
               )}
 
-              <div className="flex items-center justify-between pt-2 gap-3">
-                <div>
+              <div className="flex flex-wrap items-center justify-between pt-2 gap-3">
+                <div className="flex items-center gap-3">
                   {savedNotice && (
-                    <span
-                      role="status"
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700"
-                    >
-                      <Check className="h-4 w-4" aria-hidden="true" />
-                      <span>Positioning saved</span>
-                    </span>
+                    <>
+                      <span
+                        role="status"
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700"
+                      >
+                        <Check className="h-4 w-4" aria-hidden="true" />
+                        <span>Positioning saved</span>
+                      </span>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setTriggerOpen(true)}
+                      >
+                        Run research now
+                      </Button>
+                    </>
                   )}
                 </div>
                 <Button type="submit" disabled={updateSettings.isPending}>
@@ -189,6 +248,17 @@ export function PositioningSettingsView() {
           )}
         </form>
       </div>
-    </AppShell>
+
+      <TriggerResearchModal
+        open={triggerOpen}
+        onClose={() => setTriggerOpen(false)}
+        defaultNiche={niche}
+        defaultPositioning={positioning}
+        defaultLanguage={language}
+        onSuccess={() => {
+          router.push("/ideas?fresh=1");
+        }}
+      />
+    </>
   );
 }

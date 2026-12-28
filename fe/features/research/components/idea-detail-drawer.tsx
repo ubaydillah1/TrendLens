@@ -2,6 +2,8 @@
 
 import {
   Check,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   ExternalLink,
   Flame,
@@ -16,19 +18,49 @@ import type { ContentIdea } from "../types/research.types";
 interface IdeaDetailDrawerProps {
   idea: ContentIdea | null;
   onClose: () => void;
+  currentIndex?: number;
+  totalCount?: number;
+  onPrev?: () => void;
+  onNext?: () => void;
 }
 
-export function IdeaDetailDrawer({ idea, onClose }: IdeaDetailDrawerProps) {
+export function IdeaDetailDrawer({
+  idea,
+  onClose,
+  currentIndex,
+  totalCount,
+  onPrev,
+  onNext,
+}: IdeaDetailDrawerProps) {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   useEffect(() => {
     if (!idea) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.key === "ArrowLeft" && onPrev) {
+        e.preventDefault();
+        onPrev();
+      } else if (e.key === "ArrowRight" && onNext) {
+        e.preventDefault();
+        onNext();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [idea, onClose]);
+  }, [idea, onClose, onPrev, onNext]);
 
   if (!idea) return null;
 
@@ -44,6 +76,11 @@ export function IdeaDetailDrawer({ idea, onClose }: IdeaDetailDrawerProps) {
     }
   };
 
+  const showNav =
+    typeof currentIndex === "number" &&
+    typeof totalCount === "number" &&
+    totalCount > 1;
+
   return (
     <div
       className="fixed inset-0 z-50 bg-black/35 flex justify-end"
@@ -56,31 +93,69 @@ export function IdeaDetailDrawer({ idea, onClose }: IdeaDetailDrawerProps) {
         className="w-full max-w-xl bg-white h-full overflow-y-auto border-l border-[#E4E4E7] p-6 md:p-7 space-y-6"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4">
-          <div className="space-y-2">
-            <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#F05223]/10 text-[#C2410C]">
-              {idea.category}
+        <div className="flex items-center justify-between gap-3 pb-3 border-b border-zinc-100">
+          {showNav ? (
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={!onPrev}
+                onClick={onPrev}
+                aria-label="Previous idea"
+                className="h-8 px-2.5"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Prev</span>
+              </Button>
+              <span className="text-xs font-mono tabular-nums text-zinc-600 px-1">
+                {String(currentIndex + 1).padStart(2, "0")} /{" "}
+                {String(totalCount).padStart(2, "0")}
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={!onNext}
+                onClick={onNext}
+                aria-label="Next idea"
+                className="h-8 px-2.5"
+              >
+                <span>Next</span>
+                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Button>
+            </div>
+          ) : (
+            <span className="text-xs font-semibold text-zinc-600">
+              Script brief
             </span>
-            <h2
-              id="idea-drawer-title"
-              className="text-lg font-semibold tracking-tight text-[#0D0D0F] leading-snug"
-            >
-              {idea.topic_title}
-            </h2>
-            {idea.source_technical_topic && (
-              <p className="text-xs text-zinc-600">
-                Source topic: {idea.source_technical_topic}
-              </p>
-            )}
-          </div>
+          )}
+
           <button
             type="button"
             onClick={onClose}
             aria-label="Close idea details"
-            className="h-10 w-10 rounded-lg border border-[#E4E4E7] flex items-center justify-center text-zinc-600 hover:text-[#0D0D0F] hover:border-zinc-300 shrink-0"
+            className="h-9 w-9 rounded-lg border border-[#E4E4E7] flex items-center justify-center text-zinc-600 hover:text-[#0D0D0F] hover:border-zinc-300 shrink-0"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
+        </div>
+
+        <div className="space-y-2">
+          <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#F05223]/10 text-[#C2410C]">
+            {idea.category}
+          </span>
+          <h2
+            id="idea-drawer-title"
+            className="text-lg font-semibold tracking-tight text-[#0D0D0F] leading-snug"
+          >
+            {idea.topic_title}
+          </h2>
+          {idea.source_technical_topic && (
+            <p className="text-xs text-zinc-600">
+              Source topic: {idea.source_technical_topic}
+            </p>
+          )}
         </div>
 
         {idea.technical_datapoint && (
@@ -101,7 +176,7 @@ export function IdeaDetailDrawer({ idea, onClose }: IdeaDetailDrawerProps) {
             </h3>
             <div className="space-y-2">
               {idea.viral_hooks.map((hook, idx) => {
-                const key = `hook-${idx}`;
+                const key = `hook-${idea.id}-${idx}`;
                 const copied = copiedKey === key;
                 return (
                   <div
@@ -121,7 +196,10 @@ export function IdeaDetailDrawer({ idea, onClose }: IdeaDetailDrawerProps) {
                     >
                       {copied ? (
                         <>
-                          <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                          <Check
+                            className="h-3.5 w-3.5 text-emerald-600"
+                            aria-hidden="true"
+                          />
                           <span>Copied</span>
                         </>
                       ) : (
@@ -160,13 +238,16 @@ export function IdeaDetailDrawer({ idea, onClose }: IdeaDetailDrawerProps) {
                 variant="outline"
                 size="sm"
                 onClick={() =>
-                  copyText("outline", idea.content_outline.join("\n"))
+                  copyText(`outline-${idea.id}`, idea.content_outline.join("\n"))
                 }
                 className="h-8 px-2.5"
               >
-                {copiedKey === "outline" ? (
+                {copiedKey === `outline-${idea.id}` ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                    <Check
+                      className="h-3.5 w-3.5 text-emerald-600"
+                      aria-hidden="true"
+                    />
                     <span>Copied</span>
                   </>
                 ) : (
@@ -226,9 +307,15 @@ export function IdeaDetailDrawer({ idea, onClose }: IdeaDetailDrawerProps) {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E4E4E7] text-xs font-medium text-[#0D0D0F] hover:border-[#0D0D0F] transition-colors"
               >
-                <Flame className="h-3.5 w-3.5 text-[#F05223]" aria-hidden="true" />
+                <Flame
+                  className="h-3.5 w-3.5 text-[#F05223]"
+                  aria-hidden="true"
+                />
                 <span>News Source</span>
-                <ExternalLink className="h-3 w-3 text-zinc-500" aria-hidden="true" />
+                <ExternalLink
+                  className="h-3 w-3 text-zinc-500"
+                  aria-hidden="true"
+                />
               </a>
             )}
             {idea.community_discussion_url && (
@@ -238,9 +325,15 @@ export function IdeaDetailDrawer({ idea, onClose }: IdeaDetailDrawerProps) {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E4E4E7] text-xs font-medium text-[#0D0D0F] hover:border-[#0D0D0F] transition-colors"
               >
-                <MessageSquare className="h-3.5 w-3.5 text-zinc-600" aria-hidden="true" />
+                <MessageSquare
+                  className="h-3.5 w-3.5 text-zinc-600"
+                  aria-hidden="true"
+                />
                 <span>HN / Discussion</span>
-                <ExternalLink className="h-3 w-3 text-zinc-500" aria-hidden="true" />
+                <ExternalLink
+                  className="h-3 w-3 text-zinc-500"
+                  aria-hidden="true"
+                />
               </a>
             )}
             {idea.inspiration_video_url && (
@@ -250,9 +343,15 @@ export function IdeaDetailDrawer({ idea, onClose }: IdeaDetailDrawerProps) {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E4E4E7] text-xs font-medium text-[#0D0D0F] hover:border-[#0D0D0F] transition-colors"
               >
-                <Video className="h-3.5 w-3.5 text-[#F05223]" aria-hidden="true" />
+                <Video
+                  className="h-3.5 w-3.5 text-[#F05223]"
+                  aria-hidden="true"
+                />
                 <span>YouTube Hook</span>
-                <ExternalLink className="h-3 w-3 text-zinc-500" aria-hidden="true" />
+                <ExternalLink
+                  className="h-3 w-3 text-zinc-500"
+                  aria-hidden="true"
+                />
               </a>
             )}
           </div>

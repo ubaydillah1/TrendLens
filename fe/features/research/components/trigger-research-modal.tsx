@@ -1,11 +1,19 @@
 "use client";
 
-import { CheckCircle2, Loader2, X } from "lucide-react";
+import Link from "next/link";
+import {
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Loader2,
+  X,
+} from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import type { OutputLanguage } from "@/features/settings";
 import { ApiError } from "@/lib/api";
 import { useTriggerResearch } from "../queries/use-research";
 
@@ -21,6 +29,7 @@ interface TriggerResearchModalProps {
   onClose: () => void;
   defaultNiche?: string;
   defaultPositioning?: string;
+  defaultLanguage?: OutputLanguage;
   onSuccess?: () => void;
 }
 
@@ -29,12 +38,20 @@ export function TriggerResearchModal({
   onClose,
   defaultNiche = "",
   defaultPositioning = "",
+  defaultLanguage = "id",
   onSuccess,
 }: TriggerResearchModalProps) {
   const trigger = useTriggerResearch();
+  const [languageDraft, setLanguageDraft] = useState<OutputLanguage | null>(
+    null,
+  );
+  const [showOverrides, setShowOverrides] = useState(false);
   const [niche, setNiche] = useState("");
   const [positioning, setPositioning] = useState("");
   const [stageIndex, setStageIndex] = useState(0);
+
+  const selectedLanguage: OutputLanguage =
+    languageDraft ?? defaultLanguage ?? "id";
 
   useEffect(() => {
     if (!open) return;
@@ -64,11 +81,15 @@ export function TriggerResearchModal({
     setStageIndex(0);
     try {
       await trigger.mutateAsync({
-        niche: niche.trim() || undefined,
-        user_positioning: positioning.trim() || undefined,
+        language: selectedLanguage,
+        niche: showOverrides && niche.trim() ? niche.trim() : undefined,
+        user_positioning:
+          showOverrides && positioning.trim() ? positioning.trim() : undefined,
       });
       setNiche("");
       setPositioning("");
+      setShowOverrides(false);
+      setLanguageDraft(null);
       onSuccess?.();
       onClose();
     } catch {
@@ -103,10 +124,10 @@ export function TriggerResearchModal({
               id="trigger-modal-title"
               className="text-base font-semibold text-[#0D0D0F]"
             >
-              Run AI research synthesis
+              Run daily research
             </h2>
             <p className="text-xs text-zinc-600">
-              Leave fields blank to use your saved positioning settings.
+              Uses your saved creator positioning and generates 10 fresh ideas.
             </p>
           </div>
           <button
@@ -120,36 +141,116 @@ export function TriggerResearchModal({
           </button>
         </div>
 
+        {/* Read-only summary of saved positioning */}
+        <div className="rounded-[10px] border border-[#E4E4E7] bg-[#F4F4F5] p-3.5 space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-600">
+              Active positioning
+            </span>
+            <Link
+              href="/settings"
+              onClick={onClose}
+              className="text-xs font-semibold text-[#0D0D0F] hover:text-[#F05223] transition-colors"
+            >
+              Edit defaults
+            </Link>
+          </div>
+          <p className="text-xs font-semibold text-[#0D0D0F]">
+            {defaultNiche || "AI & Software Engineering"}
+          </p>
+          <p className="text-xs text-zinc-600 line-clamp-2 leading-relaxed">
+            {defaultPositioning ||
+              "Pragmatic Senior Backend Engineer, skeptical of AI hype, focuses on real architecture and cost efficiency"}
+          </p>
+        </div>
+
         <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Output Language Quick Picker */}
           <div className="space-y-1.5">
-            <Label htmlFor="override-niche">
-              One-off Niche Override (optional)
-            </Label>
-            <Input
-              id="override-niche"
-              type="text"
-              disabled={trigger.isPending}
-              value={niche}
-              onChange={(e) => setNiche(e.target.value)}
-              placeholder={defaultNiche || "AI & Software Engineering"}
-            />
+            <span className="text-xs font-semibold text-[#0D0D0F] block">
+              Output language
+            </span>
+            <div
+              role="radiogroup"
+              aria-label="Output language"
+              className="grid grid-cols-2 gap-2"
+            >
+              {(
+                [
+                  { value: "id", label: "Bahasa Indonesia" },
+                  { value: "en", label: "English" },
+                ] as const
+              ).map((opt) => {
+                const active = selectedLanguage === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    disabled={trigger.isPending}
+                    onClick={() => setLanguageDraft(opt.value)}
+                    className={`h-10 rounded-lg border text-xs font-semibold transition-colors ${
+                      active
+                        ? "bg-[#0D0D0F] text-white border-[#0D0D0F]"
+                        : "bg-white text-zinc-700 border-[#E4E4E7] hover:border-zinc-300"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="override-positioning">
-              One-off Positioning Override (optional)
-            </Label>
-            <Textarea
-              id="override-positioning"
-              rows={3}
+          {/* Collapsible One-off Override */}
+          <div className="space-y-3">
+            <button
+              type="button"
               disabled={trigger.isPending}
-              value={positioning}
-              onChange={(e) => setPositioning(e.target.value)}
-              placeholder={
-                defaultPositioning ||
-                "Pragmatic Senior Backend Engineer, skeptical of AI hype"
-              }
-            />
+              onClick={() => setShowOverrides((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 hover:text-[#0D0D0F] transition-colors"
+            >
+              {showOverrides ? (
+                <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span>Customize niche or persona for this run only</span>
+            </button>
+
+            {showOverrides && (
+              <div className="space-y-3 pt-1">
+                <div className="space-y-1.5">
+                  <Label htmlFor="override-niche">One-off Niche Override</Label>
+                  <Input
+                    id="override-niche"
+                    type="text"
+                    disabled={trigger.isPending}
+                    value={niche}
+                    onChange={(e) => setNiche(e.target.value)}
+                    placeholder={defaultNiche || "AI & Software Engineering"}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="override-positioning">
+                    One-off Positioning Override
+                  </Label>
+                  <Textarea
+                    id="override-positioning"
+                    rows={3}
+                    disabled={trigger.isPending}
+                    value={positioning}
+                    onChange={(e) => setPositioning(e.target.value)}
+                    placeholder={
+                      defaultPositioning ||
+                      "Pragmatic Senior Backend Engineer, skeptical of AI hype"
+                    }
+                  />
+                </div>
+              </div>
+            )}
           </div>
 
           {trigger.isPending && (
@@ -187,7 +288,9 @@ export function TriggerResearchModal({
                       ) : (
                         <span className="h-3.5 w-3.5 rounded-full border border-zinc-300 shrink-0" />
                       )}
-                      <span className={active ? "font-semibold text-[#0D0D0F]" : ""}>
+                      <span
+                        className={active ? "font-semibold text-[#0D0D0F]" : ""}
+                      >
                         {stage}
                       </span>
                     </li>

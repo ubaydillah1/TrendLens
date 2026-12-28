@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -11,7 +12,7 @@ import {
   Layers,
 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { AppShell } from "@/components/common/app-shell";
+import { useDashboardSearch } from "@/components/common/app-shell";
 import { EmptyState, ErrorState } from "@/components/common/state-blocks";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -27,6 +28,7 @@ import { CategoryBreakdownChart, CategoryMixArc } from "./overview-charts";
 import { TriggerResearchModal } from "./trigger-research-modal";
 
 export function ResearchOverviewView() {
+  const router = useRouter();
   const {
     data: latestReport,
     isPending: reportPending,
@@ -36,7 +38,7 @@ export function ResearchOverviewView() {
   const { data: history } = useReportHistory(25, 0);
   const { data: settings } = useSettings();
 
-  const [searchQuery, setSearchQuery] = useState("");
+  const { searchQuery, setSearchQuery } = useDashboardSearch();
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedIdea, setSelectedIdea] = useState<ContentIdea | null>(null);
   const [triggerOpen, setTriggerOpen] = useState(false);
@@ -85,14 +87,14 @@ export function ResearchOverviewView() {
   const hotTakeShare =
     totalIdeas > 0
       ? Math.round(
-          ((categoryCounts.get("Debate / Hot Take") ?? 0) / totalIdeas) * 100,
-        )
+        ((categoryCounts.get("Debate / Hot Take") ?? 0) / totalIdeas) * 100,
+      )
       : 0;
   const utilityShare =
     totalIdeas > 0
       ? Math.round(
-          ((categoryCounts.get("Utility Hack") ?? 0) / totalIdeas) * 100,
-        )
+        ((categoryCounts.get("Utility Hack") ?? 0) / totalIdeas) * 100,
+      )
       : 0;
   const otherShare = totalIdeas > 0 ? Math.max(0, 100 - hotTakeShare - utilityShare) : 0;
 
@@ -101,7 +103,7 @@ export function ResearchOverviewView() {
     : "No report yet";
 
   return (
-    <AppShell searchQuery={searchQuery} onSearchChange={setSearchQuery}>
+    <>
       <div className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <h1 className="text-2xl font-semibold tracking-tight text-[#0D0D0F]">
@@ -289,11 +291,10 @@ export function ResearchOverviewView() {
                 </div>
                 <div className="h-5 rounded-md bg-zinc-100 overflow-hidden p-0.5">
                   <div
-                    className={`h-full rounded-sm flex items-center justify-end pr-2 ${
-                      settings?.niche
-                        ? "w-4/5 bg-hatch-orange"
-                        : "w-1/4 bg-zinc-300"
-                    }`}
+                    className={`h-full rounded-sm flex items-center justify-end pr-2 ${settings?.niche
+                      ? "w-4/5 bg-hatch-orange"
+                      : "w-1/4 bg-zinc-300"
+                      }`}
                   >
                     <span className="text-[10px] font-semibold text-white font-mono">
                       {settings?.niche ? "Saved" : "Default"}
@@ -433,11 +434,10 @@ export function ResearchOverviewView() {
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
                         <div
-                          className={`h-9 w-9 rounded-full flex items-center justify-center shrink-0 ${
-                            isHot
-                              ? "bg-[#F05223] text-white"
-                              : "bg-[#0D0D0F] text-white"
-                          }`}
+                          className={`h-9 w-9 rounded-full flex items-center justify-center shrink-0 ${isHot
+                            ? "bg-[#F05223] text-white"
+                            : "bg-[#0D0D0F] text-white"
+                            }`}
                         >
                           {isHot ? (
                             <Flame className="h-4 w-4" aria-hidden="true" />
@@ -458,11 +458,10 @@ export function ResearchOverviewView() {
 
                       <div className="flex items-center gap-2.5 shrink-0">
                         <span
-                          className={`hidden sm:inline-flex px-2.5 py-1 rounded-lg text-[11px] font-medium border ${
-                            isHot
-                              ? "border-[#F05223]/30 bg-[#F05223]/10 text-[#C2410C]"
-                              : "border-[#E4E4E7] bg-[#F4F4F5] text-zinc-700"
-                          }`}
+                          className={`hidden sm:inline-flex px-2.5 py-1 rounded-lg text-[11px] font-medium border ${isHot
+                            ? "border-[#F05223]/30 bg-[#F05223]/10 text-[#C2410C]"
+                            : "border-[#E4E4E7] bg-[#F4F4F5] text-zinc-700"
+                            }`}
                         >
                           {idea.category}
                         </span>
@@ -514,7 +513,11 @@ export function ResearchOverviewView() {
         onClose={() => setTriggerOpen(false)}
         defaultNiche={settings?.niche}
         defaultPositioning={settings?.user_positioning}
+        defaultLanguage={settings?.language}
+        onSuccess={() => {
+          router.push("/ideas?fresh=1");
+        }}
       />
-    </AppShell>
+    </>
   );
 }

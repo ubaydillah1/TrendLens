@@ -5,6 +5,7 @@ export interface AuthCreatorSettings {
   user_id: string;
   niche: string;
   user_positioning: string;
+  language: "id" | "en";
   schedule_hour: number;
   created_at: string;
   updated_at: string;

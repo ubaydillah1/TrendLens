@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { Check, Loader2, ShieldAlert, UserPlus } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { AppShell } from "@/components/common/app-shell";
 import { EmptyState, ErrorState } from "@/components/common/state-blocks";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -49,7 +48,7 @@ export function AdminPanelView() {
   };
 
   return (
-    <AppShell>
+    <>
       {me && !isAdmin ? (
         <div className="max-w-lg mx-auto py-8">
           <EmptyState
@@ -249,6 +248,6 @@ export function AdminPanelView() {
           </div>
         </div>
       )}
-    </AppShell>
+    </>
   );
 }

@@ -2,7 +2,6 @@
 
 import { ArrowUpRight, Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
-import { AppShell } from "@/components/common/app-shell";
 import { EmptyState, ErrorState } from "@/components/common/state-blocks";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -34,7 +33,7 @@ export function ResearchHistoryView() {
   const [selectedIdea, setSelectedIdea] = useState<ContentIdea | null>(null);
 
   return (
-    <AppShell>
+    <>
       <div className="space-y-5">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-[#0D0D0F]">
@@ -228,6 +227,6 @@ export function ResearchHistoryView() {
         idea={selectedIdea}
         onClose={() => setSelectedIdea(null)}
       />
-    </AppShell>
+    </>
   );
 }

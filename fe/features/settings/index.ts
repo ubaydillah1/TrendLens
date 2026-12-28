@@ -6,5 +6,6 @@ export {
 } from "./queries/use-settings";
 export type {
   CreatorSettings,
+  OutputLanguage,
   UpdateCreatorSettingsRequest,
 } from "./types/settings.types";

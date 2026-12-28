@@ -1,29 +1,62 @@
 "use client";
 
-import { Check, Copy, Flame, Layers } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Flame,
+  Layers,
+  X,
+} from "lucide-react";
 import { useMemo, useState } from "react";
-import { AppShell } from "@/components/common/app-shell";
+import { useDashboardSearch } from "@/components/common/app-shell";
 import { EmptyState, ErrorState } from "@/components/common/state-blocks";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api";
-import { useLatestReport } from "../queries/use-research";
-import { CONTENT_CATEGORIES, type ContentIdea } from "../types/research.types";
+import {
+  useLatestReport,
+  useReportById,
+  useReportHistory,
+} from "../queries/use-research";
+import { CONTENT_CATEGORIES } from "../types/research.types";
 import { IdeaDetailDrawer } from "./idea-detail-drawer";
 
 const FILTER_OPTIONS = ["All", ...CONTENT_CATEGORIES] as const;
+const PAGE_SIZE = 6;
 
 export function ContentIdeasView() {
-  const {
-    data: report,
-    isPending,
-    error,
-    refetch,
-  } = useLatestReport();
+  const searchParams = useSearchParams();
+  const [freshDismissed, setFreshDismissed] = useState(false);
+  const showFreshBanner =
+    searchParams.get("fresh") === "1" && !freshDismissed;
 
-  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedBatchId, setSelectedBatchId] = useState<string>("latest");
+  const { data: history } = useReportHistory(25, 0);
+
+  const latestQuery = useLatestReport(selectedBatchId === "latest");
+  const specificQuery = useReportById(
+    selectedBatchId !== "latest" ? selectedBatchId : "",
+  );
+
+  const activeQuery =
+    selectedBatchId === "latest" ? latestQuery : specificQuery;
+  const report = activeQuery.data;
+  const isPending = activeQuery.isPending;
+  const error = activeQuery.error;
+  const refetch = activeQuery.refetch;
+
+  const { searchQuery } = useDashboardSearch();
   const [category, setCategory] = useState<string>("All");
-  const [selectedIdea, setSelectedIdea] = useState<ContentIdea | null>(null);
+  const [page, setPage] = useState(1);
+  const [prevSearch, setPrevSearch] = useState(searchQuery);
+  if (searchQuery !== prevSearch) {
+    setPrevSearch(searchQuery);
+    setPage(1);
+  }
+  const [selectedIdeaId, setSelectedIdeaId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const isNoReportYet = error instanceof ApiError && error.status === 404;
@@ -42,6 +75,21 @@ export function ContentIdeasView() {
     });
   }, [report, category, searchQuery]);
 
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pageStart = (safePage - 1) * PAGE_SIZE;
+  const paginatedIdeas = filtered.slice(pageStart, pageStart + PAGE_SIZE);
+
+  const selectedIndex = useMemo(
+    () =>
+      selectedIdeaId
+        ? filtered.findIndex((item) => item.id === selectedIdeaId)
+        : -1,
+    [filtered, selectedIdeaId],
+  );
+  const selectedIdea =
+    selectedIndex >= 0 ? (filtered[selectedIndex] ?? null) : null;
+
   const copyTopHook = async (id: string, hook: string) => {
     try {
       await navigator.clipboard.writeText(hook);
@@ -55,9 +103,29 @@ export function ContentIdeasView() {
   };
 
   return (
-    <AppShell searchQuery={searchQuery} onSearchChange={setSearchQuery}>
+    <>
       <div className="space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        {showFreshBanner && (
+          <div
+            role="status"
+            className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 flex items-center justify-between gap-3 text-xs text-emerald-900"
+          >
+            <span className="font-medium">
+              Fresh batch ready: your synthesized content ideas are loaded
+              below.
+            </span>
+            <button
+              type="button"
+              onClick={() => setFreshDismissed(true)}
+              aria-label="Dismiss notification"
+              className="p-1 rounded-md text-emerald-800 hover:bg-emerald-100"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-[#0D0D0F]">
               Content ideas
@@ -68,6 +136,31 @@ export function ContentIdeasView() {
               ideas)
             </p>
           </div>
+
+          {history && history.length > 0 && (
+            <div className="flex items-center gap-2">
+              <label htmlFor="ideas-batch-selector" className="sr-only">
+                Select report batch
+              </label>
+              <select
+                id="ideas-batch-selector"
+                value={selectedBatchId}
+                onChange={(e) => {
+                  setSelectedBatchId(e.target.value);
+                  setPage(1);
+                  setSelectedIdeaId(null);
+                }}
+                className="h-10 px-3.5 rounded-lg bg-white border border-[#E4E4E7] text-xs font-medium text-[#0D0D0F] focus:border-[#0D0D0F] outline-none max-w-xs"
+              >
+                <option value="latest">Latest report</option>
+                {history.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.date.slice(0, 10)} · {item.target_niche}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
 
         <div
@@ -83,12 +176,14 @@ export function ContentIdeasView() {
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setCategory(cat)}
-                className={`min-h-10 px-3.5 rounded-lg text-xs font-medium transition-colors ${
-                  active
-                    ? "bg-[#0D0D0F] text-white"
-                    : "bg-white border border-[#E4E4E7] text-zinc-700 hover:text-[#0D0D0F] hover:border-zinc-300"
-                }`}
+                onClick={() => {
+                  setCategory(cat);
+                  setPage(1);
+                }}
+                className={`min-h-10 px-3.5 rounded-lg text-xs font-medium transition-colors ${active
+                  ? "bg-[#0D0D0F] text-white"
+                  : "bg-white border border-[#E4E4E7] text-zinc-700 hover:text-[#0D0D0F] hover:border-zinc-300"
+                  }`}
               >
                 {cat}
               </button>
@@ -136,106 +231,161 @@ export function ContentIdeasView() {
             title="No ideas found"
             description={
               isNoReportYet
-                ? "Run a research synthesis from the sidebar or topbar to generate 10 tailored ideas."
+                ? "Run a research synthesis from the sidebar to generate 10 tailored ideas."
                 : "No ideas match your current search or category filter."
             }
           />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filtered.map((idea) => {
-              const isHot = idea.category === "Debate / Hot Take";
-              const topHook = idea.viral_hooks?.[0] ?? "";
-              const copied = copiedId === idea.id;
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {paginatedIdeas.map((idea, idx) => {
+                const isHot = idea.category === "Debate / Hot Take";
+                const topHook = idea.viral_hooks?.[0] ?? "";
+                const copied = copiedId === idea.id;
+                const displayNumber = String(pageStart + idx + 1).padStart(
+                  2,
+                  "0",
+                );
 
-              return (
-                <article
-                  key={idea.id}
-                  className="bg-white rounded-2xl border border-[#E4E4E7] p-5 flex flex-col justify-between gap-4 hover:border-zinc-300 transition-colors"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold ${
-                          isHot
-                            ? "bg-[#F05223]/10 text-[#C2410C]"
-                            : "bg-[#F4F4F5] text-[#0D0D0F]"
-                        }`}
-                      >
-                        {isHot ? (
-                          <Flame className="h-3 w-3" aria-hidden="true" />
-                        ) : (
-                          <Layers className="h-3 w-3" aria-hidden="true" />
+                return (
+                  <article
+                    key={idea.id}
+                    className="bg-white rounded-2xl border border-[#E4E4E7] p-5 flex flex-col justify-between gap-4 hover:border-zinc-300 transition-colors"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="text-xs font-mono font-semibold text-zinc-500 tabular-nums">
+                            {displayNumber}
+                          </span>
+                          <span
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold truncate ${isHot
+                              ? "bg-[#F05223]/10 text-[#C2410C]"
+                              : "bg-[#F4F4F5] text-[#0D0D0F]"
+                              }`}
+                          >
+                            {isHot ? (
+                              <Flame className="h-3 w-3 shrink-0" aria-hidden="true" />
+                            ) : (
+                              <Layers className="h-3 w-3 shrink-0" aria-hidden="true" />
+                            )}
+                            <span className="truncate">{idea.category}</span>
+                          </span>
+                        </div>
+
+                        {topHook && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => copyTopHook(idea.id, topHook)}
+                            className="h-8 px-2.5 shrink-0"
+                          >
+                            {copied ? (
+                              <>
+                                <Check
+                                  className="h-3.5 w-3.5 text-emerald-600"
+                                  aria-hidden="true"
+                                />
+                                <span>Copied</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy
+                                  className="h-3.5 w-3.5"
+                                  aria-hidden="true"
+                                />
+                                <span>Copy hook</span>
+                              </>
+                            )}
+                          </Button>
                         )}
-                        <span>{idea.category}</span>
-                      </span>
+                      </div>
 
-                      {topHook && (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => copyTopHook(idea.id, topHook)}
-                          className="h-8 px-2.5"
-                        >
-                          {copied ? (
-                            <>
-                              <Check
-                                className="h-3.5 w-3.5 text-emerald-600"
-                                aria-hidden="true"
-                              />
-                              <span>Copied</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>Copy hook</span>
-                            </>
-                          )}
-                        </Button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => setSelectedIdeaId(idea.id)}
+                        className="text-left block w-full space-y-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D0D0F] rounded-md"
+                      >
+                        <h2 className="text-[15px] font-semibold text-[#0D0D0F] leading-snug hover:text-[#F05223] transition-colors">
+                          {idea.topic_title}
+                        </h2>
+                        {topHook && (
+                          <p className="text-xs text-zinc-600 line-clamp-2 leading-relaxed">
+                            &ldquo;{topHook}&rdquo;
+                          </p>
+                        )}
+                      </button>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => setSelectedIdea(idea)}
-                      className="text-left block w-full space-y-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D0D0F] rounded-md"
-                    >
-                      <h2 className="text-[15px] font-semibold text-[#0D0D0F] leading-snug hover:text-[#F05223] transition-colors">
-                        {idea.topic_title}
-                      </h2>
-                      {topHook && (
-                        <p className="text-xs text-zinc-600 line-clamp-2 leading-relaxed">
-                          &ldquo;{topHook}&rdquo;
-                        </p>
-                      )}
-                    </button>
-                  </div>
+                    <div className="pt-3 border-t border-zinc-100 flex items-center justify-between gap-3">
+                      <span className="text-[11px] font-mono text-zinc-600 truncate">
+                        {idea.technical_datapoint || idea.source_technical_topic}
+                      </span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setSelectedIdeaId(idea.id)}
+                        className="shrink-0 h-8 px-2.5"
+                      >
+                        Open script
+                      </Button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
 
-                  <div className="pt-3 border-t border-zinc-100 flex items-center justify-between gap-3">
-                    <span className="text-[11px] font-mono text-zinc-600 truncate">
-                      {idea.technical_datapoint || idea.source_technical_topic}
-                    </span>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setSelectedIdea(idea)}
-                      className="shrink-0 h-8 px-2.5"
-                    >
-                      Open script
-                    </Button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+            {totalPages > 1 && (
+              <div className="flex items-center justify-between pt-2">
+                <p className="text-xs text-zinc-600 font-mono tabular-nums">
+                  Page {safePage} of {totalPages} ({filtered.length} ideas)
+                </p>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={safePage <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Previous</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={safePage >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  >
+                    <span>Next</span>
+                    <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Button>
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
 
       <IdeaDetailDrawer
         idea={selectedIdea}
-        onClose={() => setSelectedIdea(null)}
+        onClose={() => setSelectedIdeaId(null)}
+        currentIndex={selectedIndex >= 0 ? selectedIndex : undefined}
+        totalCount={filtered.length}
+        onPrev={
+          selectedIndex > 0
+            ? () => setSelectedIdeaId(filtered[selectedIndex - 1].id)
+            : undefined
+        }
+        onNext={
+          selectedIndex >= 0 && selectedIndex < filtered.length - 1
+            ? () => setSelectedIdeaId(filtered[selectedIndex + 1].id)
+            : undefined
+        }
       />
-    </AppShell>
+    </>
   );
 }
