@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"log"
 	"net/http"
 	"os"
@@ -10,6 +11,7 @@ import (
 	"trendlens-core/internal/client"
 	"trendlens-core/internal/handler"
 	"trendlens-core/internal/middleware"
+	"trendlens-core/internal/model"
 	"trendlens-core/internal/repository"
 	"trendlens-core/internal/service"
 
@@ -49,10 +51,38 @@ func main() {
 	userService := service.NewUserService(userRepo, jwtSecret)
 	researchService := service.NewResearchService(researchRepo, userRepo, aiClient)
 
+	adminEmail := os.Getenv("ADMIN_EMAIL")
+	adminPass := os.Getenv("ADMIN_PASSWORD")
+	adminName := os.Getenv("ADMIN_NAME")
+	if adminName == "" {
+		adminName = "Admin"
+	}
+	if adminEmail != "" && adminPass != "" {
+		if err := userService.EnsureAdminUser(context.Background(), adminName, adminEmail, adminPass); err != nil {
+			log.Printf("Warning: failed to seed admin user: %v", err)
+		}
+	}
+
 	userHandler := handler.NewUserHandler(userService, secureCookie)
 	researchHandler := handler.NewResearchHandler(researchService)
 
 	r := gin.Default()
+
+	corsOrigin := os.Getenv("CORS_ORIGIN")
+	if corsOrigin == "" {
+		corsOrigin = "http://localhost:3000"
+	}
+	r.Use(func(c *gin.Context) {
+		c.Header("Access-Control-Allow-Origin", corsOrigin)
+		c.Header("Access-Control-Allow-Credentials", "true")
+		c.Header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+		c.Header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
+		if c.Request.Method == http.MethodOptions {
+			c.AbortWithStatus(http.StatusNoContent)
+			return
+		}
+		c.Next()
+	})
 
 	r.GET("/ping", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
@@ -94,7 +124,6 @@ func main() {
 	{
 		auth := v1.Group("/auth")
 		{
-			auth.POST("/register", userHandler.Register)
 			auth.POST("/login", userHandler.Login)
 			auth.POST("/logout", userHandler.Logout)
 		}
@@ -105,6 +134,13 @@ func main() {
 			protected.GET("/me", userHandler.GetProfile)
 			protected.GET("/settings", userHandler.GetCreatorSettings)
 			protected.PUT("/settings", userHandler.UpdateCreatorSettings)
+
+			admin := protected.Group("/admin")
+			admin.Use(middleware.RequireRole(model.RoleAdmin))
+			{
+				admin.POST("/users", userHandler.Register)
+				admin.GET("/users", userHandler.ListUsers)
+			}
 
 			research := protected.Group("/research")
 			{

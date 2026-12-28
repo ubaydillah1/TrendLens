@@ -13,6 +13,7 @@ type UserRepository interface {
 	CreateUser(ctx context.Context, user *model.User) error
 	GetUserByEmail(ctx context.Context, email string) (*model.User, error)
 	GetUserByID(ctx context.Context, id uuid.UUID) (*model.User, error)
+	ListUsers(ctx context.Context) ([]model.User, error)
 	GetCreatorSettingsByUserID(ctx context.Context, userID uuid.UUID) (*model.CreatorSettings, error)
 	UpsertCreatorSettings(ctx context.Context, settings *model.CreatorSettings) error
 }
@@ -51,6 +52,14 @@ func (r *userRepository) GetUserByID(ctx context.Context, id uuid.UUID) (*model.
 	}
 
 	return &user, nil
+}
+
+func (r *userRepository) ListUsers(ctx context.Context) ([]model.User, error) {
+	var users []model.User
+	if err := r.db.WithContext(ctx).Order("created_at DESC").Find(&users).Error; err != nil {
+		return nil, err
+	}
+	return users, nil
 }
 
 func (r *userRepository) GetCreatorSettingsByUserID(ctx context.Context, userID uuid.UUID) (*model.CreatorSettings, error) {

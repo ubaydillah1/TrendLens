@@ -24,15 +24,18 @@ func NewUserHandler(userService service.UserService, secureCookie bool) *UserHan
 }
 
 // Register godoc
-// @Summary      Register a new user
-// @Tags         Auth
+// @Summary      Create a new user account (Admin only)
+// @Tags         Admin
 // @Accept       json
 // @Produce      json
-// @Param        request  body      dto.UserRegisterRequest  true  "Register payload"
+// @Security     CookieAuth
+// @Param        request  body      dto.UserRegisterRequest  true  "Create user payload"
 // @Success      201      {object}  map[string]any
 // @Failure      400      {object}  map[string]string
+// @Failure      401      {object}  map[string]string
+// @Failure      403      {object}  map[string]string
 // @Failure      409      {object}  map[string]string
-// @Router       /auth/register [post]
+// @Router       /admin/users [post]
 func (h *UserHandler) Register(c *gin.Context) {
 	var req dto.UserRegisterRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -104,6 +107,25 @@ func (h *UserHandler) Logout(c *gin.Context) {
 	c.SetSameSite(http.SameSiteLaxMode)
 	c.SetCookie(middleware.AuthCookieName, "", -1, "/", "", h.secureCookie, true)
 	c.JSON(http.StatusOK, gin.H{"message": "logged out successfully"})
+}
+
+// ListUsers godoc
+// @Summary      List all user accounts (Admin only)
+// @Tags         Admin
+// @Produce      json
+// @Security     CookieAuth
+// @Success      200  {array}   dto.UserResponse
+// @Failure      401  {object}  map[string]string
+// @Failure      403  {object}  map[string]string
+// @Router       /admin/users [get]
+func (h *UserHandler) ListUsers(c *gin.Context) {
+	users, err := h.userService.ListUsers(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to list users"})
+		return
+	}
+
+	c.JSON(http.StatusOK, users)
 }
 
 // GetProfile godoc

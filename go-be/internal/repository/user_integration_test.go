@@ -95,4 +95,19 @@ func TestUserRepository_Integration(t *testing.T) {
 	if _, err := repo.GetCreatorSettingsByUserID(ctx, uuid.New()); !errors.Is(err, gorm.ErrRecordNotFound) {
 		t.Fatalf("expected ErrRecordNotFound for GetCreatorSettingsByUserID, got %v", err)
 	}
+
+	users, err := repo.ListUsers(ctx)
+	if err != nil {
+		t.Fatalf("ListUsers failed: %v", err)
+	}
+	found := false
+	for _, u := range users {
+		if u.ID == uid {
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Fatalf("expected created user %v in ListUsers output", uid)
+	}
 }

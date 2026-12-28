@@ -17,6 +17,7 @@ type mockUserRepo struct {
 	createUserFn               func(ctx context.Context, user *model.User) error
 	getUserByEmailFn           func(ctx context.Context, email string) (*model.User, error)
 	getUserByIDFn              func(ctx context.Context, id uuid.UUID) (*model.User, error)
+	listUsersFn                func(ctx context.Context) ([]model.User, error)
 	getCreatorSettingsByUserFn func(ctx context.Context, userID uuid.UUID) (*model.CreatorSettings, error)
 	upsertCreatorSettingsFn    func(ctx context.Context, settings *model.CreatorSettings) error
 }
@@ -40,6 +41,13 @@ func (m *mockUserRepo) GetUserByID(ctx context.Context, id uuid.UUID) (*model.Us
 		return m.getUserByIDFn(ctx, id)
 	}
 	return nil, gorm.ErrRecordNotFound
+}
+
+func (m *mockUserRepo) ListUsers(ctx context.Context) ([]model.User, error) {
+	if m.listUsersFn != nil {
+		return m.listUsersFn(ctx)
+	}
+	return nil, nil
 }
 
 func (m *mockUserRepo) GetCreatorSettingsByUserID(ctx context.Context, userID uuid.UUID) (*model.CreatorSettings, error) {
@@ -300,6 +308,66 @@ func TestUserService_CreatorSettings(t *testing.T) {
 		svc := NewUserService(repo, "secret")
 		if _, err := svc.GetCreatorSettings(ctx, uid); !errors.Is(err, dbErr) {
 			t.Fatalf("got err %v, want %v", err, dbErr)
+		}
+	})
+}
+
+func TestUserService_AdminOperations(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("list users success", func(t *testing.T) {
+		uid := uuid.New()
+		repo := &mockUserRepo{
+			listUsersFn: func(ctx context.Context) ([]model.User, error) {
+				return []model.User{
+					{ID: uid, Name: "Admin", Email: "admin@test.local", Role: model.RoleAdmin},
+				}, nil
+			},
+		}
+		svc := NewUserService(repo, "secret")
+		users, err := svc.ListUsers(ctx)
+		if err != nil || len(users) != 1 || users[0].Role != "admin" {
+			t.Fatalf("unexpected result: (%+v, %v)", users, err)
+		}
+	})
+
+	t.Run("list users error", func(t *testing.T) {
+		dbErr := errors.New("list failed")
+		repo := &mockUserRepo{
+			listUsersFn: func(ctx context.Context) ([]model.User, error) {
+				return nil, dbErr
+			},
+		}
+		svc := NewUserService(repo, "secret")
+		if _, err := svc.ListUsers(ctx); !errors.Is(err, dbErr) {
+			t.Fatalf("got err %v, want %v", err, dbErr)
+		}
+	})
+
+	t.Run("ensure admin user creates when missing and skips when exists", func(t *testing.T) {
+		var created *model.User
+		repo := &mockUserRepo{
+			createUserFn: func(ctx context.Context, user *model.User) error {
+				created = user
+				return nil
+			},
+		}
+		svc := NewUserService(repo, "secret")
+		if err := svc.EnsureAdminUser(ctx, "Admin", "admin@test.local", "admin123"); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if created == nil || created.Role != model.RoleAdmin {
+			t.Fatalf("expected admin user to be created, got %+v", created)
+		}
+
+		repoExisting := &mockUserRepo{
+			getUserByEmailFn: func(ctx context.Context, email string) (*model.User, error) {
+				return &model.User{ID: uuid.New(), Email: email, Role: model.RoleAdmin}, nil
+			},
+		}
+		svcExisting := NewUserService(repoExisting, "secret")
+		if err := svcExisting.EnsureAdminUser(ctx, "Admin", "admin@test.local", "admin123"); err != nil {
+			t.Fatalf("unexpected error when admin exists: %v", err)
 		}
 	})
 }

@@ -19,6 +19,8 @@ type UserService interface {
 	Register(ctx context.Context, req dto.UserRegisterRequest) (*dto.UserResponse, error)
 	Login(ctx context.Context, req dto.UserLoginRequest) (*dto.AuthResponse, error)
 	GetProfile(ctx context.Context, userID uuid.UUID) (*model.User, error)
+	ListUsers(ctx context.Context) ([]dto.UserResponse, error)
+	EnsureAdminUser(ctx context.Context, name, email, password string) error
 	UpdateCreatorSettings(ctx context.Context, userID uuid.UUID, req dto.UpdateCreatorSettingsRequest) (*model.CreatorSettings, error)
 	GetCreatorSettings(ctx context.Context, userID uuid.UUID) (*model.CreatorSettings, error)
 }
@@ -111,6 +113,51 @@ func (s *userService) GetProfile(ctx context.Context, userID uuid.UUID) (*model.
 	}
 
 	return user, nil
+}
+
+func (s *userService) ListUsers(ctx context.Context) ([]dto.UserResponse, error) {
+	users, err := s.userRepository.ListUsers(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("failed to list users: %w", err)
+	}
+
+	res := make([]dto.UserResponse, 0, len(users))
+	for _, u := range users {
+		res = append(res, dto.UserResponse{
+			ID:    u.ID.String(),
+			Name:  u.Name,
+			Email: u.Email,
+			Role:  string(u.Role),
+		})
+	}
+	return res, nil
+}
+
+func (s *userService) EnsureAdminUser(ctx context.Context, name, email, password string) error {
+	existing, err := s.userRepository.GetUserByEmail(ctx, email)
+	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+		return fmt.Errorf("failed to check admin user: %w", err)
+	}
+	if existing != nil {
+		return nil
+	}
+
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		return fmt.Errorf("failed to hash admin password: %w", err)
+	}
+
+	admin := &model.User{
+		ID:           uuid.New(),
+		Name:         name,
+		Email:        email,
+		PasswordHash: string(hashedPassword),
+		Role:         model.RoleAdmin,
+	}
+	if err := s.userRepository.CreateUser(ctx, admin); err != nil {
+		return fmt.Errorf("failed to seed admin user: %w", err)
+	}
+	return nil
 }
 
 func (s *userService) UpdateCreatorSettings(ctx context.Context, userID uuid.UUID, req dto.UpdateCreatorSettingsRequest) (*model.CreatorSettings, error) {

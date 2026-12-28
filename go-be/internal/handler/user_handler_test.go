@@ -25,6 +25,8 @@ type mockUserService struct {
 	registerFn              func(ctx context.Context, req dto.UserRegisterRequest) (*dto.UserResponse, error)
 	loginFn                 func(ctx context.Context, req dto.UserLoginRequest) (*dto.AuthResponse, error)
 	getProfileFn            func(ctx context.Context, userID uuid.UUID) (*model.User, error)
+	listUsersFn             func(ctx context.Context) ([]dto.UserResponse, error)
+	ensureAdminUserFn       func(ctx context.Context, name, email, password string) error
 	updateCreatorSettingsFn func(ctx context.Context, userID uuid.UUID, req dto.UpdateCreatorSettingsRequest) (*model.CreatorSettings, error)
 	getCreatorSettingsFn    func(ctx context.Context, userID uuid.UUID) (*model.CreatorSettings, error)
 }
@@ -37,6 +39,15 @@ func (m *mockUserService) Login(ctx context.Context, req dto.UserLoginRequest) (
 }
 func (m *mockUserService) GetProfile(ctx context.Context, userID uuid.UUID) (*model.User, error) {
 	return m.getProfileFn(ctx, userID)
+}
+func (m *mockUserService) ListUsers(ctx context.Context) ([]dto.UserResponse, error) {
+	return m.listUsersFn(ctx)
+}
+func (m *mockUserService) EnsureAdminUser(ctx context.Context, name, email, password string) error {
+	if m.ensureAdminUserFn != nil {
+		return m.ensureAdminUserFn(ctx, name, email, password)
+	}
+	return nil
 }
 func (m *mockUserService) UpdateCreatorSettings(ctx context.Context, userID uuid.UUID, req dto.UpdateCreatorSettingsRequest) (*model.CreatorSettings, error) {
 	return m.updateCreatorSettingsFn(ctx, userID, req)
@@ -311,6 +322,34 @@ func TestUserHandler_ProfileAndSettings(t *testing.T) {
 
 		wOK := httptest.NewRecorder()
 		r.ServeHTTP(wOK, httptest.NewRequest(http.MethodPut, "/settings", bytes.NewBufferString(`{"niche":"Go","user_positioning":"dev","schedule_hour":6}`)))
+		if wOK.Code != http.StatusOK {
+			t.Fatalf("got %d, want 200", wOK.Code)
+		}
+	})
+
+	t.Run("list users branches", func(t *testing.T) {
+		hErr := NewUserHandler(&mockUserService{
+			listUsersFn: func(ctx context.Context) ([]dto.UserResponse, error) {
+				return nil, errors.New("db error")
+			},
+		}, false)
+		r := gin.New()
+		r.GET("/admin/users", hErr.ListUsers)
+		wErr := httptest.NewRecorder()
+		r.ServeHTTP(wErr, httptest.NewRequest(http.MethodGet, "/admin/users", nil))
+		if wErr.Code != http.StatusInternalServerError {
+			t.Fatalf("got %d, want 500", wErr.Code)
+		}
+
+		hOK := NewUserHandler(&mockUserService{
+			listUsersFn: func(ctx context.Context) ([]dto.UserResponse, error) {
+				return []dto.UserResponse{{ID: "1", Name: "Ubay", Email: "u@e.com", Role: "user"}}, nil
+			},
+		}, false)
+		r2 := gin.New()
+		r2.GET("/admin/users", hOK.ListUsers)
+		wOK := httptest.NewRecorder()
+		r2.ServeHTTP(wOK, httptest.NewRequest(http.MethodGet, "/admin/users", nil))
 		if wOK.Code != http.StatusOK {
 			t.Fatalf("got %d, want 200", wOK.Code)
 		}
