@@ -3,8 +3,10 @@ package handler
 import (
 	"errors"
 	"io"
+	"log"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"trendlens-core/internal/dto"
 	"trendlens-core/internal/middleware"
@@ -51,6 +53,11 @@ func (h *ResearchHandler) TriggerResearch(c *gin.Context) {
 
 	report, err := h.researchService.TriggerResearch(c.Request.Context(), userID, req)
 	if err != nil {
+		log.Printf("TriggerResearch failed for user %s: %v", userID, err)
+		if strings.Contains(err.Error(), "failed to call python ai service") {
+			c.JSON(http.StatusBadGateway, gin.H{"error": "AI research service is unavailable (check that py-be is running)"})
+			return
+		}
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to run research"})
 		return
 	}
