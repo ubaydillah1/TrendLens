@@ -97,8 +97,9 @@ A hydration mismatch happens when the server-rendered HTML differs from the clie
    - Browsers auto-repair invalid HTML before React hydrates, causing node mismatches.
 
 5. **`suppressHydrationWarning` Policy:**
-   - Only allowed on a **single leaf element** when an external factor (e.g., `<html>` theme class or a browser-formatted timestamp) intentionally differs.
-   - **Never** add `suppressHydrationWarning` to `<body>` or container components to hide bugs.
+   - **REQUIRED on root document nodes (`<html>` and `<body>` in `app/layout.tsx`):** Always include `suppressHydrationWarning` on `<html>` and `<body>` to prevent false hydration warnings caused by browser extensions injecting attributes (e.g., `__processed_<uuid>__`, `cz-shortcut-listen`, Grammarly/password managers) before React hydrates. Because React's `suppressHydrationWarning` is shallow (one level only), child components remain fully checked.
+   - **Allowed on single leaf elements** only when an external factor (e.g., a browser-formatted timestamp) intentionally differs.
+   - **FORBIDDEN on feature/container components:** Never add `suppressHydrationWarning` to app containers or UI sections to hide real SSR/client mismatches.
 
 ---
 
