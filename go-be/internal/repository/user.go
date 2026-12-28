@@ -77,7 +77,7 @@ func (r *userRepository) GetCreatorSettingsByUserID(ctx context.Context, userID 
 func (r *userRepository) UpsertCreatorSettings(ctx context.Context, settings *model.CreatorSettings) error {
 	err := r.db.WithContext(ctx).Clauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "user_id"}},
-		DoUpdates: clause.AssignmentColumns([]string{"niche", "user_positioning", "schedule_hour", "updated_at"}),
+		DoUpdates: clause.AssignmentColumns([]string{"niche", "user_positioning", "language", "schedule_hour", "updated_at"}),
 	}).Create(settings).Error
 
 	return err

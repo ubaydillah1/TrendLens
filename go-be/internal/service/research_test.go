@@ -79,6 +79,7 @@ func TestResearchService_TriggerResearch(t *testing.T) {
 				return &model.CreatorSettings{
 					Niche:           "Saved Niche",
 					UserPositioning: "Saved Pos",
+					Language:        "id",
 				}, nil
 			},
 		}
@@ -88,11 +89,12 @@ func TestResearchService_TriggerResearch(t *testing.T) {
 		report, err := svc.TriggerResearch(ctx, uid, dto.ResearchTriggerRequest{
 			Niche:           "Override Niche",
 			UserPositioning: "Override Pos",
+			Language:        "en",
 		})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if receivedReq.Niche != "Override Niche" || receivedReq.UserPositioning != "Override Pos" {
+		if receivedReq.Niche != "Override Niche" || receivedReq.UserPositioning != "Override Pos" || receivedReq.Language != "en" {
 			t.Fatalf("unexpected request sent to AI: %+v", receivedReq)
 		}
 		if report.Date == "" || len(report.Ideas) != 1 || report.UserID != uid {

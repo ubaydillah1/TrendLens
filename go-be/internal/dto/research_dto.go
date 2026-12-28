@@ -3,6 +3,7 @@ package dto
 type PythonResearchRequest struct {
 	Niche           string `json:"niche"`
 	UserPositioning string `json:"user_positioning"`
+	Language        string `json:"language,omitempty"`
 }
 
 type PythonResearchResponse struct {
@@ -36,4 +37,5 @@ type PythonContentIdea struct {
 type ResearchTriggerRequest struct {
 	Niche           string `json:"niche,omitempty"`
 	UserPositioning string `json:"user_positioning,omitempty"`
+	Language        string `json:"language,omitempty" binding:"omitempty,oneof=id en"`
 }

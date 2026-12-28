@@ -161,10 +161,16 @@ func (s *userService) EnsureAdminUser(ctx context.Context, name, email, password
 }
 
 func (s *userService) UpdateCreatorSettings(ctx context.Context, userID uuid.UUID, req dto.UpdateCreatorSettingsRequest) (*model.CreatorSettings, error) {
+	lang := req.Language
+	if lang == "" {
+		lang = "id"
+	}
+
 	settings := &model.CreatorSettings{
 		UserID:          userID,
 		Niche:           req.Niche,
 		UserPositioning: req.UserPositioning,
+		Language:        lang,
 		ScheduleHour:    req.ScheduleHour,
 	}
 

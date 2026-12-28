@@ -1,0 +1,2 @@
+ALTER TABLE creator_settings
+ADD COLUMN IF NOT EXISTS language VARCHAR(5) NOT NULL DEFAULT 'id';

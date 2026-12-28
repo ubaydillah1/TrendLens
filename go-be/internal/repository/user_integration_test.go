@@ -66,6 +66,7 @@ func TestUserRepository_Integration(t *testing.T) {
 		UserID:          uid,
 		Niche:           "AI Systems",
 		UserPositioning: "Staff Engineer",
+		Language:        "en",
 		ScheduleHour:    9,
 	}
 	if err := repo.UpsertCreatorSettings(ctx, updatedSettings); err != nil {
@@ -76,7 +77,7 @@ func TestUserRepository_Integration(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetCreatorSettingsByUserID failed: %v", err)
 	}
-	if gotSettings.Niche != "AI Systems" || gotSettings.ScheduleHour != 9 {
+	if gotSettings.Niche != "AI Systems" || gotSettings.Language != "en" || gotSettings.ScheduleHour != 9 {
 		t.Fatalf("unexpected settings after upsert: %+v", gotSettings)
 	}
 

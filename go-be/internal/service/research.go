@@ -43,6 +43,7 @@ func NewResearchService(
 func (s *researchService) TriggerResearch(ctx context.Context, userID uuid.UUID, req dto.ResearchTriggerRequest) (*model.ResearchReport, error) {
 	niche := "AI & Software Engineering"
 	positioning := "Pragmatic Senior Backend Engineer, skeptical of AI hype, focuses on real architecture and cost efficiency"
+	language := "id"
 
 	settings, err := s.userRepo.GetCreatorSettingsByUserID(ctx, userID)
 
@@ -57,6 +58,9 @@ func (s *researchService) TriggerResearch(ctx context.Context, userID uuid.UUID,
 		if settings.UserPositioning != "" {
 			positioning = settings.UserPositioning
 		}
+		if settings.Language != "" {
+			language = settings.Language
+		}
 	}
 
 	if req.Niche != "" {
@@ -67,9 +71,14 @@ func (s *researchService) TriggerResearch(ctx context.Context, userID uuid.UUID,
 		positioning = req.UserPositioning
 	}
 
+	if req.Language != "" {
+		language = req.Language
+	}
+
 	aiResp, err := s.aiClient.RunResearch(ctx, dto.PythonResearchRequest{
 		Niche:           niche,
 		UserPositioning: positioning,
+		Language:        language,
 	})
 
 	if err != nil {

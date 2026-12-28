@@ -566,6 +566,13 @@ const docTemplate = `{
         "dto.ResearchTriggerRequest": {
             "type": "object",
             "properties": {
+                "language": {
+                    "type": "string",
+                    "enum": [
+                        "id",
+                        "en"
+                    ]
+                },
                 "niche": {
                     "type": "string"
                 },
@@ -581,6 +588,13 @@ const docTemplate = `{
                 "user_positioning"
             ],
             "properties": {
+                "language": {
+                    "type": "string",
+                    "enum": [
+                        "id",
+                        "en"
+                    ]
+                },
                 "niche": {
                     "type": "string"
                 },
@@ -710,6 +724,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "id": {
+                    "type": "string"
+                },
+                "language": {
                     "type": "string"
                 },
                 "niche": {
