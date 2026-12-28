@@ -28,6 +28,7 @@ class ResearchService:
         graph_input = {
             "niche": request.niche,
             "user_positioning": request.user_positioning,
+            "language": request.language,
         }
 
         # Run within threadpool to prevent blocking the async event loop during scraping
@@ -58,6 +59,7 @@ class ResearchService:
         graph_input = {
             "niche": request.niche,
             "user_positioning": request.user_positioning,
+            "language": request.language,
         }
 
         # Initial connection acknowledgement

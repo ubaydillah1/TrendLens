@@ -10,6 +10,16 @@ from app.agents.states.research_state import ResearchAgentState
 from app.core.config import settings
 from app.schemas.research import DailyResearchReport
 
+INDONESIAN_LANGUAGE_INSTRUCTIONS = """Language & Localization Standards (Indonesian):
+- The content (topic_title, viral_hooks, visual_hook_direction, content_outline, engagement_cta, why_it_works) MUST be written in natural, conversational, modern Indonesian (Bahasa Indonesia yang santai, lugas, dan persuasif untuk kreator tech).
+- Spoken hooks and CTA must sound natural when spoken aloud on camera (e.g., "Lu kira...", "Stop buang-buang...", "Kenapa banyak yang nyesel...").
+- Keep standard software engineering terminology in original English (e.g., 'Nginx', 'RCE', 'cloud bills', 'microservices', 'prompt caching', 'monolith', 'Docker', 'latency', 'benchmark')."""
+
+ENGLISH_LANGUAGE_INSTRUCTIONS = """Language & Localization Standards (English):
+- The content (topic_title, viral_hooks, visual_hook_direction, content_outline, engagement_cta, why_it_works) MUST be written in sharp, natural, conversational English tailored for software engineering creators on YouTube Shorts and Reels.
+- Spoken hooks and CTA must sound punchy when spoken aloud on camera (e.g., "You think...", "Stop wasting...", "Here is why senior engineers regret...").
+- Keep all technical terminology precise and grounded in real metrics."""
+
 SYNTHESIS_SYSTEM_PROMPT = """You are an elite Technical Content Strategist & Viral Creative Director.
 
 Your mission is to perform "Cross-Synthesis":
@@ -25,16 +35,15 @@ STRICT DIVERSITY & QUALITY RULES:
   * news_source_url: direct article or release URL from the chosen story
   * community_discussion_url: discussion/comments URL (Hacker News or Lobsters) from the chosen story
   * inspiration_video_url: reference YouTube video URL from 'viral_trends_raw'
+- DEEP TECHNICAL BREAKDOWN:
+  * content_outline: provide 5-7 concrete, substantive points that dissect the topic thoroughly (1. core mechanism or what actually happened, 2. why it matters in production, 3. architectural/cost/security trade-offs, 4. common misconception vs reality, 5. practical engineering takeaway). Avoid vague filler like "Discuss implications".
 - SHORT-FORM PRODUCTION CUES:
   * visual_hook_direction: specific visual action for seconds 0-3 (e.g., screen recording terminal, highlighting CVE docs, showing cost graphs).
   * technical_datapoint: include a specific metric, CVE code, benchmark latency, or hard figure.
   * engagement_cta: spoken closing question designed to spark arguments or sharing in the comments section.
 - Categorize each idea into appropriate buckets ('Debate / Hot Take', 'Utility Hack', 'Career Reality', 'Architecture Deep-Dive').
 
-Language & Localization Standards:
-- The content (topic_title, viral_hooks, visual_hook_direction, content_outline, engagement_cta, why_it_works) MUST be written in natural, conversational, modern Indonesian (Bahasa Indonesia yang santai, lugas, dan persuasif untuk kreator tech).
-- Spoken hooks and CTA must sound natural when spoken aloud on camera (e.g., "Lu kira...", "Stop buang-buang...", "Kenapa banyak yang nyesel...").
-- Keep standard software engineering terminology in original English (e.g., 'Nginx', 'RCE', 'cloud bills', 'microservices', 'prompt caching', 'monolith', 'Docker', 'latency', 'benchmark').
+{language_instructions}
 """
 
 SYNTHESIS_USER_PROMPT = """Generate today's content research report with the following context:
@@ -85,11 +94,19 @@ def synthesis_node(state: ResearchAgentState) -> dict[str, Any]:
 
     chain = prompt | structured_llm
 
+    language = state.get("language", "id")
+    language_instructions = (
+        ENGLISH_LANGUAGE_INSTRUCTIONS
+        if language == "en"
+        else INDONESIAN_LANGUAGE_INSTRUCTIONS
+    )
+
     # Serialize raw inputs into formatted JSON strings for template interpolation
     report: DailyResearchReport = chain.invoke(
         {
             "niche": state["niche"],
             "user_positioning": state["user_positioning"],
+            "language_instructions": language_instructions,
             "viral_trends_raw": json.dumps(state.get("viral_trends_raw", []), indent=2),
             "tech_news_raw": json.dumps(state.get("tech_news_raw", []), indent=2),
         }

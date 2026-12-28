@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 
@@ -13,7 +15,7 @@ class ContentIdea(BaseModel):
         description="Visual action on camera/screen in the first 3 seconds (e.g., 'Show terminal with failing curl', 'Screen record cloud cost spike')"
     )
     content_outline: list[str] = Field(
-        description="3-4 bullet points detailing the core technical message, trade-off, or architectural solution"
+        description="5-7 detailed, concrete technical breakdown points covering: root cause or mechanism, architectural trade-offs, real-world cost/security/performance impact, and actionable engineering takeaway"
     )
     technical_datapoint: str = Field(
         description="Specific metric, CVE code, benchmark figure, or hard data point to cite in the video"
@@ -71,6 +73,11 @@ class ResearchRequest(BaseModel):
         examples=[
             "Pragmatic Senior Backend Engineer, skeptical of AI hype, focuses on real architecture and cost efficiency"
         ],
+    )
+    language: Literal["id", "en"] = Field(
+        default="id",
+        description="Output language for synthesized content ideas ('id' for Indonesian, 'en' for English)",
+        examples=["id"],
     )
 
 
