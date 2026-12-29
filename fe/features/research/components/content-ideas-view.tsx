@@ -430,6 +430,7 @@ export function ContentIdeasView() {
       <IdeaDetailDrawer
         idea={selectedIdea}
         onClose={() => setSelectedIdeaId(null)}
+        rawNews={report?.raw_news}
         currentIndex={selectedIndex >= 0 ? selectedIndex : undefined}
         totalCount={filtered.length}
         onPrev={

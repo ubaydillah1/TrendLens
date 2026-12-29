@@ -231,6 +231,7 @@ export function ResearchHistoryView() {
       <IdeaDetailDrawer
         idea={selectedIdea}
         onClose={() => setSelectedIdea(null)}
+        rawNews={reportDetail?.raw_news}
       />
     </>
   );
