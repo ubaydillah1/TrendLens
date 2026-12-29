@@ -3,18 +3,18 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D0D0F] focus-visible:ring-offset-2",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
   {
     variants: {
       variant: {
-        default: "bg-[#0D0D0F] text-white hover:bg-zinc-800",
+        default: "bg-primary text-primary-foreground hover:opacity-90",
         accent: "bg-[#F05223] text-white hover:bg-[#d9461a]",
         destructive: "bg-red-600 text-white hover:bg-red-700",
         outline:
-          "border border-[#E4E4E7] bg-white text-[#0D0D0F] hover:bg-zinc-50 hover:border-zinc-300",
-        secondary: "bg-[#F4F4F5] text-[#0D0D0F] hover:bg-zinc-200/80",
-        ghost: "text-zinc-700 hover:bg-zinc-100 hover:text-[#0D0D0F]",
-        link: "text-[#0D0D0F] underline-offset-4 hover:underline",
+          "border border-border bg-card text-foreground hover:bg-secondary hover:border-zinc-300 dark:hover:border-zinc-600",
+        secondary: "bg-secondary text-secondary-foreground hover:opacity-85",
+        ghost: "text-muted-foreground hover:bg-secondary hover:text-foreground",
+        link: "text-foreground underline-offset-4 hover:underline",
       },
       size: {
         default: "h-10 px-4 py-2",

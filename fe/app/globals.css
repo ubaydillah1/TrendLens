@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -50,6 +52,27 @@
   --ring: #0d0d0f;
 }
 
+.dark {
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #121215;
+  --card-foreground: #fafafa;
+  --popover: #18181b;
+  --popover-foreground: #fafafa;
+  --primary: #fafafa;
+  --primary-foreground: #09090b;
+  --secondary: #1c1c21;
+  --secondary-foreground: #fafafa;
+  --muted: #1c1c21;
+  --muted-foreground: #a1a1aa;
+  --accent: #f05223;
+  --accent-foreground: #ffffff;
+  --destructive: #ef4444;
+  --border: #27272a;
+  --input: #27272a;
+  --ring: #fafafa;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -94,6 +117,17 @@
     -45deg,
     rgba(255, 255, 255, 0.09) 0px,
     rgba(255, 255, 255, 0.09) 2px,
+    transparent 2px,
+    transparent 6px
+  );
+}
+
+.dark .bg-hatch-dark {
+  background-color: #e4e4e7;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(9, 9, 11, 0.14) 0px,
+    rgba(9, 9, 11, 0.14) 2px,
     transparent 2px,
     transparent 6px
   );

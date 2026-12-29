@@ -106,7 +106,7 @@ export function TriggerResearchModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/35 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
       onClick={() => {
         if (!trigger.isPending) onClose();
       }}
@@ -115,18 +115,18 @@ export function TriggerResearchModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="trigger-modal-title"
-        className="w-full max-w-lg rounded-2xl border border-[#E4E4E7] bg-white p-6 space-y-5"
+        className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 space-y-5"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">
             <h2
               id="trigger-modal-title"
-              className="text-base font-semibold text-[#0D0D0F]"
+              className="text-base font-semibold text-foreground"
             >
               Run daily research
             </h2>
-            <p className="text-xs text-zinc-600">
+            <p className="text-xs text-muted-foreground">
               Uses your saved creator positioning and generates 10 fresh ideas.
             </p>
           </div>
@@ -135,30 +135,30 @@ export function TriggerResearchModal({
             disabled={trigger.isPending}
             onClick={onClose}
             aria-label="Close modal"
-            className="h-9 w-9 rounded-lg border border-[#E4E4E7] flex items-center justify-center text-zinc-600 hover:text-[#0D0D0F] hover:border-zinc-300 disabled:opacity-40"
+            className="h-9 w-9 rounded-lg border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-zinc-300 dark:hover:border-zinc-600 disabled:opacity-40"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
         {/* Read-only summary of saved positioning */}
-        <div className="rounded-[10px] border border-[#E4E4E7] bg-[#F4F4F5] p-3.5 space-y-1.5">
+        <div className="rounded-[10px] border border-border bg-secondary p-3.5 space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-600">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               Active positioning
             </span>
             <Link
               href="/settings"
               onClick={onClose}
-              className="text-xs font-semibold text-[#0D0D0F] hover:text-[#F05223] transition-colors"
+              className="text-xs font-semibold text-foreground hover:text-[#F05223] transition-colors"
             >
               Edit defaults
             </Link>
           </div>
-          <p className="text-xs font-semibold text-[#0D0D0F]">
+          <p className="text-xs font-semibold text-foreground">
             {defaultNiche || "AI & Software Engineering"}
           </p>
-          <p className="text-xs text-zinc-600 line-clamp-2 leading-relaxed">
+          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
             {defaultPositioning ||
               "Pragmatic Senior Backend Engineer, skeptical of AI hype, focuses on real architecture and cost efficiency"}
           </p>
@@ -167,7 +167,7 @@ export function TriggerResearchModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Output Language Quick Picker */}
           <div className="space-y-1.5">
-            <span className="text-xs font-semibold text-[#0D0D0F] block">
+            <span className="text-xs font-semibold text-foreground block">
               Output language
             </span>
             <div
@@ -192,8 +192,8 @@ export function TriggerResearchModal({
                     onClick={() => setLanguageDraft(opt.value)}
                     className={`h-10 rounded-lg border text-xs font-semibold transition-colors ${
                       active
-                        ? "bg-[#0D0D0F] text-white border-[#0D0D0F]"
-                        : "bg-white text-zinc-700 border-[#E4E4E7] hover:border-zinc-300"
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "bg-card text-muted-foreground border-border hover:text-foreground hover:border-zinc-300 dark:hover:border-zinc-600"
                     }`}
                   >
                     {opt.label}
@@ -209,7 +209,7 @@ export function TriggerResearchModal({
               type="button"
               disabled={trigger.isPending}
               onClick={() => setShowOverrides((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 hover:text-[#0D0D0F] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
             >
               {showOverrides ? (
                 <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
@@ -256,13 +256,13 @@ export function TriggerResearchModal({
           {trigger.isPending && (
             <div
               role="status"
-              className="rounded-[10px] border border-[#E4E4E7] bg-[#F4F4F5] p-4 space-y-2.5"
+              className="rounded-[10px] border border-border bg-secondary p-4 space-y-2.5"
             >
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#0D0D0F]">
+                <span className="font-semibold text-foreground">
                   Running LangGraph pipeline
                 </span>
-                <span className="font-mono text-zinc-600">
+                <span className="font-mono text-muted-foreground">
                   Typically 20 to 60s
                 </span>
               </div>
@@ -273,7 +273,7 @@ export function TriggerResearchModal({
                   return (
                     <li
                       key={stage}
-                      className="flex items-center gap-2 text-xs text-zinc-700"
+                      className="flex items-center gap-2 text-xs text-muted-foreground"
                     >
                       {done ? (
                         <CheckCircle2
@@ -286,10 +286,10 @@ export function TriggerResearchModal({
                           aria-hidden="true"
                         />
                       ) : (
-                        <span className="h-3.5 w-3.5 rounded-full border border-zinc-300 shrink-0" />
+                        <span className="h-3.5 w-3.5 rounded-full border border-border shrink-0" />
                       )}
                       <span
-                        className={active ? "font-semibold text-[#0D0D0F]" : ""}
+                        className={active ? "font-semibold text-foreground" : ""}
                       >
                         {stage}
                       </span>
@@ -303,7 +303,7 @@ export function TriggerResearchModal({
           {errorMessage && (
             <p
               role="alert"
-              className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-[10px] px-3 py-2.5"
+              className="text-xs text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900/60 rounded-[10px] px-3 py-2.5"
             >
               {errorMessage}
             </p>

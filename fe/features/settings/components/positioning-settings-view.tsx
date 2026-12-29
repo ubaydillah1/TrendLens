@@ -57,10 +57,10 @@ export function PositioningSettingsView() {
     <>
       <div className="max-w-2xl space-y-5">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#0D0D0F]">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Creator positioning
           </h1>
-          <p className="text-xs text-zinc-600 mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             Define your default niche, persona, and output language so every AI
             synthesis matches your voice.
           </p>
@@ -69,7 +69,7 @@ export function PositioningSettingsView() {
         {isNotConfiguredYet && (
           <p
             role="status"
-            className="text-xs text-zinc-700 bg-white border border-[#E4E4E7] rounded-[10px] px-4 py-3"
+            className="text-xs text-muted-foreground bg-card border border-border rounded-[10px] px-4 py-3"
           >
             Your creator positioning is not saved yet. Review the defaults
             below and save to personalize future reports.
@@ -90,7 +90,7 @@ export function PositioningSettingsView() {
 
         <form
           onSubmit={handleSubmit}
-          className="bg-white rounded-2xl border border-[#E4E4E7] p-6 space-y-5"
+          className="bg-card rounded-2xl border border-border p-6 space-y-5"
         >
           {isPending ? (
             <div className="space-y-5">
@@ -145,7 +145,7 @@ export function PositioningSettingsView() {
               </div>
 
               <div className="space-y-1.5">
-                <span className="text-xs font-semibold text-[#0D0D0F] block">
+                <span className="text-xs font-semibold text-foreground block">
                   Default Output Language
                 </span>
                 <div
@@ -171,8 +171,8 @@ export function PositioningSettingsView() {
                           setLanguageDraft(opt.value);
                         }}
                         className={`h-10 rounded-lg border text-xs font-semibold transition-colors ${active
-                          ? "bg-[#0D0D0F] text-white border-[#0D0D0F]"
-                          : "bg-white text-zinc-700 border-[#E4E4E7] hover:border-zinc-300"
+                          ? "bg-primary text-primary-foreground border-primary"
+                          : "bg-card text-muted-foreground border-border hover:text-foreground hover:border-zinc-300 dark:hover:border-zinc-600"
                           }`}
                       >
                         {opt.label}
@@ -204,7 +204,7 @@ export function PositioningSettingsView() {
               {updateSettings.error && (
                 <p
                   role="alert"
-                  className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-[10px] px-3 py-2.5"
+                  className="text-xs text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900/60 rounded-[10px] px-3 py-2.5"
                 >
                   {updateSettings.error instanceof ApiError
                     ? updateSettings.error.message
@@ -218,7 +218,7 @@ export function PositioningSettingsView() {
                     <>
                       <span
                         role="status"
-                        className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700"
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400"
                       >
                         <Check className="h-4 w-4" aria-hidden="true" />
                         <span>Positioning saved</span>

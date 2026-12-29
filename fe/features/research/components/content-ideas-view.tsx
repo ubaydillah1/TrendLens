@@ -166,7 +166,7 @@ export function ContentIdeasView() {
         {showFreshBanner && (
           <div
             role="status"
-            className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 flex items-center justify-between gap-3 text-xs text-emerald-900"
+            className="rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50 dark:bg-emerald-950/50 px-4 py-3 flex items-center justify-between gap-3 text-xs text-emerald-900 dark:text-emerald-200"
           >
             <span className="font-medium">
               Fresh batch ready: your synthesized content ideas are loaded
@@ -176,7 +176,7 @@ export function ContentIdeasView() {
               type="button"
               onClick={() => setFreshDismissed(true)}
               aria-label="Dismiss notification"
-              className="p-1 rounded-md text-emerald-800 hover:bg-emerald-100"
+              className="p-1 rounded-md text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -185,10 +185,10 @@ export function ContentIdeasView() {
 
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-[#0D0D0F]">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
               Content ideas
             </h1>
-            <p className="text-xs text-zinc-600 mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               {isAllMode
                 ? "All generated ideas across runs"
                 : report?.target_niche || "Latest synthesized batch"}{" "}
@@ -229,8 +229,8 @@ export function ContentIdeasView() {
                   setPage(1);
                 }}
                 className={`min-h-10 px-3.5 rounded-lg text-xs font-medium transition-colors ${active
-                  ? "bg-[#0D0D0F] text-white"
-                  : "bg-white border border-[#E4E4E7] text-zinc-700 hover:text-[#0D0D0F] hover:border-zinc-300"
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-card border border-border text-muted-foreground hover:text-foreground hover:border-zinc-300 dark:hover:border-zinc-600"
                   }`}
               >
                 {cat}
@@ -244,7 +244,7 @@ export function ContentIdeasView() {
             {[0, 1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="bg-white rounded-2xl border border-[#E4E4E7] p-5 flex flex-col justify-between gap-4"
+                className="bg-card rounded-2xl border border-border p-5 flex flex-col justify-between gap-4"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
@@ -257,7 +257,7 @@ export function ContentIdeasView() {
                     <Skeleton className="h-3.5 w-2/3" />
                   </div>
                 </div>
-                <div className="pt-3 border-t border-zinc-100 flex items-center justify-between gap-3">
+                <div className="pt-3 border-t border-border flex items-center justify-between gap-3">
                   <Skeleton className="h-3 w-40" />
                   <Skeleton className="h-8 w-20 rounded-lg" />
                 </div>
@@ -298,18 +298,18 @@ export function ContentIdeasView() {
                 return (
                   <article
                     key={idea.id}
-                    className="bg-white rounded-2xl border border-[#E4E4E7] p-5 flex flex-col justify-between gap-4 hover:border-zinc-300 transition-colors"
+                    className="bg-card rounded-2xl border border-border p-5 flex flex-col justify-between gap-4 hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors"
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="text-xs font-mono font-semibold text-zinc-500 tabular-nums">
+                          <span className="text-xs font-mono font-semibold text-muted-foreground tabular-nums">
                             {displayNumber}
                           </span>
                           <span
                             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold truncate ${isHot
-                              ? "bg-[#F05223]/10 text-[#C2410C]"
-                              : "bg-[#F4F4F5] text-[#0D0D0F]"
+                              ? "bg-[#F05223]/10 text-[#C2410C] dark:text-[#F05223]"
+                              : "bg-secondary text-foreground"
                               }`}
                           >
                             {isHot ? (
@@ -359,21 +359,21 @@ export function ContentIdeasView() {
                       <button
                         type="button"
                         onClick={() => setSelectedIdeaId(idea.id)}
-                        className="text-left block w-full space-y-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D0D0F] rounded-md"
+                        className="text-left block w-full space-y-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
                       >
-                        <h2 className="text-[15px] font-semibold text-[#0D0D0F] leading-snug hover:text-[#F05223] transition-colors">
+                        <h2 className="text-[15px] font-semibold text-foreground leading-snug hover:text-[#F05223] transition-colors">
                           {idea.topic_title}
                         </h2>
                         {topHook && (
-                          <p className="text-xs text-zinc-600 line-clamp-2 leading-relaxed">
+                          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
                             &ldquo;{topHook}&rdquo;
                           </p>
                         )}
                       </button>
                     </div>
 
-                    <div className="pt-3 border-t border-zinc-100 flex items-center justify-between gap-3">
-                      <span className="text-[11px] font-mono text-zinc-600 truncate">
+                    <div className="pt-3 border-t border-border flex items-center justify-between gap-3">
+                      <span className="text-[11px] font-mono text-muted-foreground truncate">
                         {idea.technical_datapoint || idea.source_technical_topic}
                       </span>
                       <Button
@@ -393,7 +393,7 @@ export function ContentIdeasView() {
 
             {totalPages > 1 && (
               <div className="flex items-center justify-between pt-2">
-                <p className="text-xs text-zinc-600 font-mono tabular-nums">
+                <p className="text-xs text-muted-foreground font-mono tabular-nums">
                   Page {safePage} of {totalPages} ({filtered.length} ideas)
                 </p>
                 <div className="flex items-center gap-2">

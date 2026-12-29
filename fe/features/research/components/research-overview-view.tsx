@@ -144,7 +144,7 @@ export function ResearchOverviewView() {
     <>
       <div className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight text-[#0D0D0F]">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Research overview
           </h1>
           <div className="flex items-center gap-2 flex-wrap">
@@ -168,7 +168,7 @@ export function ResearchOverviewView() {
                 setTimeRange(val as TimeRange);
               }}
             />
-            <div className="h-10 px-3.5 rounded-lg bg-white border border-[#E4E4E7] text-xs font-mono font-medium text-zinc-700 flex items-center">
+            <div className="h-10 px-3.5 rounded-lg bg-card border border-border text-xs font-mono font-medium text-muted-foreground flex items-center">
               {formattedDate}
             </div>
           </div>
@@ -176,24 +176,24 @@ export function ResearchOverviewView() {
 
         {/* 4 KPI Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div className="bg-white rounded-2xl border border-[#E4E4E7] p-5 flex items-center justify-between">
+          <div className="bg-card rounded-2xl border border-border p-5 flex items-center justify-between">
             <div className="space-y-1.5">
-              <p className="text-xs font-medium text-zinc-600">
+              <p className="text-xs font-medium text-muted-foreground">
                 Synthesized ideas
               </p>
               {isLoading ? (
                 <Skeleton className="h-8 w-12 mt-1" />
               ) : (
-                <p className="text-[28px] font-semibold tracking-tight font-mono tabular-nums text-[#0D0D0F]">
+                <p className="text-[28px] font-semibold tracking-tight font-mono tabular-nums text-foreground">
                   {totalIdeas}
                 </p>
               )}
             </div>
             <div className="flex flex-col items-end gap-2">
-              <div className="h-10 w-10 rounded-full bg-[#0D0D0F] text-white flex items-center justify-center">
+              <div className="h-10 w-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
                 <FileText className="h-4 w-4" aria-hidden="true" />
               </div>
-              <span className="text-[11px] font-medium text-zinc-600">
+              <span className="text-[11px] font-medium text-muted-foreground">
                 {timeRange === "all"
                   ? "All time"
                   : timeRange === "daily"
@@ -203,34 +203,34 @@ export function ResearchOverviewView() {
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-[#E4E4E7] p-5 flex items-center justify-between">
+          <div className="bg-card rounded-2xl border border-border p-5 flex items-center justify-between">
             <div className="space-y-1.5">
-              <p className="text-xs font-medium text-zinc-600">
+              <p className="text-xs font-medium text-muted-foreground">
                 Saved reports
               </p>
-              <p className="text-[28px] font-semibold tracking-tight font-mono tabular-nums text-[#0D0D0F]">
+              <p className="text-[28px] font-semibold tracking-tight font-mono tabular-nums text-foreground">
                 {scopedReports.length}
               </p>
             </div>
             <div className="flex flex-col items-end gap-2">
-              <div className="h-10 w-10 rounded-full bg-[#0D0D0F] text-white flex items-center justify-center">
+              <div className="h-10 w-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
                 <History className="h-4 w-4" aria-hidden="true" />
               </div>
-              <span className="text-[11px] font-medium text-zinc-600">
+              <span className="text-[11px] font-medium text-muted-foreground">
                 In Postgres
               </span>
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-[#E4E4E7] p-5 flex items-center justify-between">
+          <div className="bg-card rounded-2xl border border-border p-5 flex items-center justify-between">
             <div className="space-y-1.5">
-              <p className="text-xs font-medium text-zinc-600">
+              <p className="text-xs font-medium text-muted-foreground">
                 Dominant bucket
               </p>
               {isLoading ? (
                 <Skeleton className="h-8 w-12 mt-1" />
               ) : (
-                <p className="text-[28px] font-semibold tracking-tight font-mono tabular-nums text-[#0D0D0F]">
+                <p className="text-[28px] font-semibold tracking-tight font-mono tabular-nums text-foreground">
                   {topCategory.count}
                 </p>
               )}
@@ -242,29 +242,29 @@ export function ResearchOverviewView() {
               {isLoading ? (
                 <Skeleton className="h-3.5 w-20" />
               ) : (
-                <span className="text-[11px] font-semibold text-[#C2410C] truncate max-w-[130px]">
+                <span className="text-[11px] font-semibold text-[#C2410C] dark:text-[#F05223] truncate max-w-[130px]">
                   {totalIdeas > 0 ? topCategory.name : "None yet"}
                 </span>
               )}
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-[#E4E4E7] p-5 flex items-center justify-between">
+          <div className="bg-card rounded-2xl border border-border p-5 flex items-center justify-between">
             <div className="space-y-1.5">
-              <p className="text-xs font-medium text-zinc-600">
+              <p className="text-xs font-medium text-muted-foreground">
                 Daily schedule
               </p>
-              <p className="text-[28px] font-semibold tracking-tight font-mono tabular-nums text-[#0D0D0F]">
+              <p className="text-[28px] font-semibold tracking-tight font-mono tabular-nums text-foreground">
                 {settings
                   ? `${String(settings.schedule_hour).padStart(2, "0")}:00`
                   : "Unset"}
               </p>
             </div>
             <div className="flex flex-col items-end gap-2">
-              <div className="h-10 w-10 rounded-full bg-[#0D0D0F] text-white flex items-center justify-center">
+              <div className="h-10 w-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
                 <Clock className="h-4 w-4" aria-hidden="true" />
               </div>
-              <span className="text-[11px] font-medium text-zinc-600">
+              <span className="text-[11px] font-medium text-muted-foreground">
                 Target hour
               </span>
             </div>
@@ -275,12 +275,12 @@ export function ResearchOverviewView() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div className="lg:col-span-8">
             {isLoading ? (
-              <div className="bg-white rounded-2xl border border-[#E4E4E7] p-5 md:p-6 flex flex-col justify-between h-full">
+              <div className="bg-card rounded-2xl border border-border p-5 md:p-6 flex flex-col justify-between h-full">
                 <div className="space-y-2">
                   <Skeleton className="h-6 w-40" />
                   <Skeleton className="h-3.5 w-64" />
                 </div>
-                <div className="mt-6 h-52 flex items-end gap-4 sm:gap-6 pt-8 border-b border-zinc-100 pb-3">
+                <div className="mt-6 h-52 flex items-end gap-4 sm:gap-6 pt-8 border-b border-border pb-3">
                   <Skeleton className="flex-1 max-w-[72px] mx-auto h-28 rounded-t-xl" />
                   <Skeleton className="flex-1 max-w-[72px] mx-auto h-40 rounded-t-xl" />
                   <Skeleton className="flex-1 max-w-[72px] mx-auto h-20 rounded-t-xl" />
@@ -309,15 +309,15 @@ export function ResearchOverviewView() {
             )}
           </div>
 
-          <div className="lg:col-span-4 bg-white rounded-2xl border border-[#E4E4E7] p-5 md:p-6 flex flex-col justify-between space-y-4">
+          <div className="lg:col-span-4 bg-card rounded-2xl border border-border p-5 md:p-6 flex flex-col justify-between space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-[#0D0D0F]">
+              <h2 className="text-sm font-semibold text-foreground">
                 Positioning &amp; target
               </h2>
               <Link
                 href="/settings"
                 aria-label="Edit creator positioning"
-                className="h-8 w-8 rounded-lg border border-[#E4E4E7] flex items-center justify-center text-zinc-600 hover:text-[#0D0D0F] hover:border-zinc-300 transition-colors"
+                className="h-8 w-8 rounded-lg border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors"
               >
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Link>
@@ -326,21 +326,21 @@ export function ResearchOverviewView() {
             <div className="space-y-4">
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs gap-2">
-                  <span className="font-medium text-[#0D0D0F]">
+                  <span className="font-medium text-foreground">
                     Active Niche
                   </span>
-                  <span className="text-zinc-600 truncate max-w-[170px]">
+                  <span className="text-muted-foreground truncate max-w-[170px]">
                     {settings?.niche ||
                       latestReport?.target_niche ||
                       "Not configured"}
                   </span>
                 </div>
-                <div className="h-5 rounded-md bg-zinc-100 overflow-hidden p-0.5">
+                <div className="h-5 rounded-md bg-secondary overflow-hidden p-0.5">
                   <div
                     className={`h-full rounded-sm flex items-center justify-end pr-2 ${
                       settings?.niche
                         ? "w-4/5 bg-hatch-orange"
-                        : "w-1/4 bg-zinc-300"
+                        : "w-1/4 bg-zinc-300 dark:bg-zinc-700"
                     }`}
                   >
                     <span className="text-[10px] font-semibold text-white font-mono">
@@ -352,14 +352,14 @@ export function ResearchOverviewView() {
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-[#0D0D0F]">
+                  <span className="font-medium text-foreground">
                     Latest Batch
                   </span>
-                  <span className="text-zinc-600 font-mono tabular-nums">
+                  <span className="text-muted-foreground font-mono tabular-nums">
                     {latestReport?.ideas?.length ?? 0} / 10 ideas
                   </span>
                 </div>
-                <div className="h-5 rounded-md bg-zinc-100 overflow-hidden p-0.5">
+                <div className="h-5 rounded-md bg-secondary overflow-hidden p-0.5">
                   <div
                     style={{
                       width: `${Math.min(100, (latestReport?.ideas?.length ?? 0) * 10)}%`,
@@ -367,7 +367,7 @@ export function ResearchOverviewView() {
                     className="h-full rounded-sm bg-hatch-dark flex items-center justify-end pr-2"
                   >
                     {(latestReport?.ideas?.length ?? 0) > 0 && (
-                      <span className="text-[10px] font-semibold text-white font-mono">
+                      <span className="text-[10px] font-semibold text-white dark:text-zinc-950 font-mono">
                         {Math.min(100, (latestReport?.ideas?.length ?? 0) * 10)}
                         %
                       </span>
@@ -376,11 +376,11 @@ export function ResearchOverviewView() {
                 </div>
               </div>
 
-              <div className="rounded-[10px] bg-[#F4F4F5] border border-[#E4E4E7] p-3 space-y-1">
-                <p className="text-[11px] font-semibold text-zinc-600 uppercase tracking-wider">
+              <div className="rounded-[10px] bg-secondary border border-border p-3 space-y-1">
+                <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                   Persona
                 </p>
-                <p className="text-xs text-[#0D0D0F] line-clamp-3 leading-relaxed">
+                <p className="text-xs text-foreground line-clamp-3 leading-relaxed">
                   {settings?.user_positioning ||
                     latestReport?.user_positioning ||
                     "Configure your creator positioning in Settings to tailor every synthesized hook."}
@@ -392,19 +392,19 @@ export function ResearchOverviewView() {
 
         {/* Bottom Row: Latest Ideas Feed + Category Mix */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-8 bg-white rounded-2xl border border-[#E4E4E7] p-5 md:p-6 space-y-4">
+          <div className="lg:col-span-8 bg-card rounded-2xl border border-border p-5 md:p-6 space-y-4">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-sm font-semibold text-[#0D0D0F]">
+              <h2 className="text-sm font-semibold text-foreground">
                 Recent content ideas
               </h2>
               <div className="flex items-center gap-3">
-                <span className="text-xs text-zinc-600 font-mono tabular-nums">
+                <span className="text-xs text-muted-foreground font-mono tabular-nums">
                   {filteredIdeas.length} items
                 </span>
                 {scopedIdeas.length > 0 && (
                   <Link
                     href="/ideas"
-                    className="text-xs font-semibold text-[#0D0D0F] hover:text-[#F05223] transition-colors"
+                    className="text-xs font-semibold text-foreground hover:text-[#F05223] transition-colors"
                   >
                     View all
                   </Link>
@@ -413,7 +413,7 @@ export function ResearchOverviewView() {
             </div>
 
             {isLoading ? (
-              <div className="divide-y divide-zinc-100">
+              <div className="divide-y divide-border">
                 {[0, 1, 2, 3, 4].map((i) => (
                   <div
                     key={i}
@@ -473,7 +473,7 @@ export function ResearchOverviewView() {
                 }
               />
             ) : (
-              <div className="divide-y divide-zinc-100">
+              <div className="divide-y divide-border">
                 {filteredIdeas.slice(0, 6).map((idea) => {
                   const isHot = idea.category === "Debate / Hot Take";
                   return (
@@ -481,14 +481,14 @@ export function ResearchOverviewView() {
                       key={idea.id}
                       type="button"
                       onClick={() => setSelectedIdea(idea)}
-                      className="w-full py-3.5 flex items-center justify-between gap-4 text-left hover:bg-zinc-50 px-2.5 -mx-2.5 rounded-[10px] transition-colors"
+                      className="w-full py-3.5 flex items-center justify-between gap-4 text-left hover:bg-secondary/60 px-2.5 -mx-2.5 rounded-[10px] transition-colors"
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
                         <div
                           className={`h-9 w-9 rounded-full flex items-center justify-center shrink-0 ${
                             isHot
                               ? "bg-[#F05223] text-white"
-                              : "bg-[#0D0D0F] text-white"
+                              : "bg-primary text-primary-foreground"
                           }`}
                         >
                           {isHot ? (
@@ -498,10 +498,10 @@ export function ResearchOverviewView() {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <p className="text-[13px] font-semibold text-[#0D0D0F] truncate">
+                          <p className="text-[13px] font-semibold text-foreground truncate">
                             {idea.topic_title}
                           </p>
-                          <p className="text-xs text-zinc-600 truncate">
+                          <p className="text-xs text-muted-foreground truncate">
                             {idea.source_technical_topic ||
                               idea.technical_datapoint}
                           </p>
@@ -512,14 +512,14 @@ export function ResearchOverviewView() {
                         <span
                           className={`hidden sm:inline-flex px-2.5 py-1 rounded-lg text-[11px] font-medium border ${
                             isHot
-                              ? "border-[#F05223]/30 bg-[#F05223]/10 text-[#C2410C]"
-                              : "border-[#E4E4E7] bg-[#F4F4F5] text-zinc-700"
+                              ? "border-[#F05223]/30 bg-[#F05223]/10 text-[#C2410C] dark:text-[#F05223]"
+                              : "border-border bg-secondary text-muted-foreground"
                           }`}
                         >
                           {idea.category}
                         </span>
                         <ArrowUpRight
-                          className="h-4 w-4 text-zinc-500"
+                          className="h-4 w-4 text-muted-foreground"
                           aria-hidden="true"
                         />
                       </div>
@@ -532,13 +532,13 @@ export function ResearchOverviewView() {
 
           <div className="lg:col-span-4">
             {isLoading ? (
-              <div className="bg-white rounded-2xl border border-[#E4E4E7] p-5 md:p-6 flex flex-col justify-between h-full space-y-6">
+              <div className="bg-card rounded-2xl border border-border p-5 md:p-6 flex flex-col justify-between h-full space-y-6">
                 <div className="space-y-1.5">
                   <Skeleton className="h-4 w-28" />
                   <Skeleton className="h-3 w-40" />
                 </div>
                 <Skeleton className="h-24 w-48 mx-auto rounded-t-full" />
-                <div className="flex items-center justify-between pt-2 border-t border-zinc-100">
+                <div className="flex items-center justify-between pt-2 border-t border-border">
                   <Skeleton className="h-3 w-16" />
                   <Skeleton className="h-3 w-16" />
                   <Skeleton className="h-3 w-16" />

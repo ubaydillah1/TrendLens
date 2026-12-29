@@ -36,10 +36,10 @@ export function ResearchHistoryView() {
     <>
       <div className="space-y-5">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#0D0D0F]">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Research history
           </h1>
-          <p className="text-xs text-zinc-600 mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             Browse past synthesized reports and inspect their ideas.
           </p>
         </div>
@@ -57,12 +57,12 @@ export function ResearchHistoryView() {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             {/* Master List */}
-            <div className="lg:col-span-4 bg-white rounded-2xl border border-[#E4E4E7] p-4 space-y-3 h-fit">
+            <div className="lg:col-span-4 bg-card rounded-2xl border border-border p-4 space-y-3 h-fit">
               <div className="flex items-center justify-between px-1">
-                <p className="text-xs font-semibold text-zinc-600">
+                <p className="text-xs font-semibold text-muted-foreground">
                   Saved runs
                 </p>
-                <span className="text-xs font-mono tabular-nums text-zinc-600">
+                <span className="text-xs font-mono tabular-nums text-muted-foreground">
                   {reports?.length ?? 0} shown
                 </span>
               </div>
@@ -72,7 +72,7 @@ export function ResearchHistoryView() {
                   {[0, 1, 2, 3].map((i) => (
                     <div
                       key={i}
-                      className="p-3 rounded-[10px] border border-[#E4E4E7] space-y-2"
+                      className="p-3 rounded-[10px] border border-border space-y-2"
                     >
                       <Skeleton className="h-3 w-20" />
                       <Skeleton className="h-4 w-44" />
@@ -80,7 +80,7 @@ export function ResearchHistoryView() {
                   ))}
                 </div>
               ) : !reports || reports.length === 0 ? (
-                <p className="text-xs text-zinc-600 px-2 py-6 text-center">
+                <p className="text-xs text-muted-foreground px-2 py-6 text-center">
                   No historical reports yet.
                 </p>
               ) : (
@@ -94,8 +94,8 @@ export function ResearchHistoryView() {
                         onClick={() => setSelectedReportId(r.id)}
                         className={`w-full text-left p-3 rounded-[10px] border transition-colors ${
                           active
-                            ? "bg-[#0D0D0F] text-white border-[#0D0D0F]"
-                            : "bg-white border-[#E4E4E7] hover:border-zinc-300 text-[#0D0D0F]"
+                            ? "bg-primary text-primary-foreground border-primary"
+                            : "bg-card border-border hover:border-zinc-300 dark:hover:border-zinc-600 text-foreground"
                         }`}
                       >
                         <div className="flex items-center gap-1.5 text-[11px] font-mono opacity-80">
@@ -111,7 +111,7 @@ export function ResearchHistoryView() {
                 </div>
               )}
 
-              <div className="flex items-center justify-between pt-2 border-t border-zinc-100">
+              <div className="flex items-center justify-between pt-2 border-t border-border">
                 <Button
                   type="button"
                   variant="outline"
@@ -136,7 +136,7 @@ export function ResearchHistoryView() {
             </div>
 
             {/* Detail Panel */}
-            <div className="lg:col-span-8 bg-white rounded-2xl border border-[#E4E4E7] p-5 md:p-6 space-y-4">
+            <div className="lg:col-span-8 bg-card rounded-2xl border border-border p-5 md:p-6 space-y-4">
               {!activeReportId ? (
                 <EmptyState
                   title="No report selected"
@@ -144,12 +144,12 @@ export function ResearchHistoryView() {
                 />
               ) : detailPending ? (
                 <div className="space-y-4">
-                  <div className="border-b border-zinc-100 pb-4 space-y-2">
+                  <div className="border-b border-border pb-4 space-y-2">
                     <Skeleton className="h-3 w-24" />
                     <Skeleton className="h-5 w-52" />
                     <Skeleton className="h-3.5 w-3/4" />
                   </div>
-                  <div className="divide-y divide-zinc-100">
+                  <div className="divide-y divide-border">
                     {[0, 1, 2, 3, 4].map((i) => (
                       <div
                         key={i}
@@ -181,36 +181,36 @@ export function ResearchHistoryView() {
                 />
               ) : (
                 <>
-                  <div className="border-b border-zinc-100 pb-4">
-                    <p className="text-xs font-mono text-zinc-600">
+                  <div className="border-b border-border pb-4">
+                    <p className="text-xs font-mono text-muted-foreground">
                       {reportDetail.date.slice(0, 10)}
                     </p>
-                    <h2 className="text-lg font-semibold text-[#0D0D0F] mt-0.5">
+                    <h2 className="text-lg font-semibold text-foreground mt-0.5">
                       {reportDetail.target_niche}
                     </h2>
-                    <p className="text-xs text-zinc-600 mt-1 leading-relaxed">
+                    <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                       {reportDetail.user_positioning}
                     </p>
                   </div>
 
-                  <div className="divide-y divide-zinc-100">
+                  <div className="divide-y divide-border">
                     {reportDetail.ideas?.map((idea) => (
                       <button
                         key={idea.id}
                         type="button"
                         onClick={() => setSelectedIdea(idea)}
-                        className="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-zinc-50 px-2.5 -mx-2.5 rounded-[10px] transition-colors"
+                        className="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-secondary/60 px-2.5 -mx-2.5 rounded-[10px] transition-colors"
                       >
                         <div className="min-w-0">
-                          <p className="text-[13px] font-semibold text-[#0D0D0F] truncate">
+                          <p className="text-[13px] font-semibold text-foreground truncate">
                             {idea.topic_title}
                           </p>
-                          <p className="text-xs text-zinc-600 truncate">
+                          <p className="text-xs text-muted-foreground truncate">
                             {idea.category} · {idea.technical_datapoint}
                           </p>
                         </div>
                         <ArrowUpRight
-                          className="h-4 w-4 text-zinc-500 shrink-0"
+                          className="h-4 w-4 text-muted-foreground shrink-0"
                           aria-hidden="true"
                         />
                       </button>

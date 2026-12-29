@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { ThemeToggle } from "@/components/common/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,8 +31,11 @@ export function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F4F5] flex items-center justify-center p-4">
-      <div className="w-full max-w-sm bg-white rounded-2xl border border-[#E4E4E7] p-7 space-y-6">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4 relative">
+      <div className="absolute top-4 right-4">
+        <ThemeToggle />
+      </div>
+      <div className="w-full max-w-sm bg-card rounded-2xl border border-border p-7 space-y-6">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-lg bg-[#F05223] flex items-center justify-center text-white shrink-0">
             <svg
@@ -47,10 +51,10 @@ export function LoginForm() {
             </svg>
           </div>
           <div>
-            <h1 className="text-lg font-semibold tracking-tight text-[#0D0D0F]">
+            <h1 className="text-lg font-semibold tracking-tight text-foreground">
               Sign in to TrendLens
             </h1>
-            <p className="text-xs text-zinc-600">
+            <p className="text-xs text-muted-foreground">
               Creator intelligence and research workspace
             </p>
           </div>
@@ -86,7 +90,7 @@ export function LoginForm() {
           {errorMsg && (
             <p
               role="alert"
-              className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-[10px] px-3 py-2.5"
+              className="text-xs text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900/60 rounded-[10px] px-3 py-2.5"
             >
               {errorMsg}
             </p>
@@ -104,7 +108,7 @@ export function LoginForm() {
           </Button>
         </form>
 
-        <p className="text-xs text-zinc-600 text-center">
+        <p className="text-xs text-muted-foreground text-center">
           Accounts are created by an administrator.
         </p>
       </div>

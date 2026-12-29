@@ -22,6 +22,7 @@ import {
   type ReactNode,
 } from "react";
 import { ErrorState } from "@/components/common/state-blocks";
+import { ThemeToggle } from "@/components/common/theme-toggle";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLogout, useMe } from "@/features/auth";
 import { TriggerResearchModal } from "@/features/research/components/trigger-research-modal";
@@ -91,7 +92,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   if (meError && !(meError instanceof ApiError && meError.status === 401)) {
     return (
-      <div className="min-h-screen bg-[#F4F4F5] flex items-center justify-center p-6">
+      <div className="min-h-screen bg-background flex items-center justify-center p-6">
         <div className="max-w-md w-full">
           <ErrorState
             title="Cannot reach TrendLens API"
@@ -141,7 +142,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <path d="M16 16l4 4" strokeLinecap="round" />
             </svg>
           </div>
-          <span className="font-semibold text-[15px] tracking-tight text-[#0D0D0F]">
+          <span className="font-semibold text-[15px] tracking-tight text-foreground">
             TrendLens
           </span>
         </Link>
@@ -164,17 +165,17 @@ export function AppShell({ children }: { children: ReactNode }) {
                 className={cn(
                   "relative flex items-center gap-3 px-3 py-2.5 min-h-11 rounded-[10px] text-[13px] transition-colors",
                   active
-                    ? "font-semibold text-[#0D0D0F] bg-[#F4F4F5]"
-                    : "font-medium text-zinc-600 hover:text-[#0D0D0F] hover:bg-zinc-50",
+                    ? "font-semibold text-foreground bg-secondary"
+                    : "font-medium text-muted-foreground hover:text-foreground hover:bg-secondary/60",
                 )}
               >
                 {active && (
-                  <span className="absolute left-0 top-2.5 bottom-2.5 w-[3px] rounded-full bg-[#0D0D0F]" />
+                  <span className="absolute left-0 top-2.5 bottom-2.5 w-[3px] rounded-full bg-foreground" />
                 )}
                 <Icon
                   className={cn(
                     "h-4 w-4 shrink-0",
-                    active ? "text-[#0D0D0F]" : "text-zinc-500",
+                    active ? "text-foreground" : "text-muted-foreground",
                   )}
                   aria-hidden="true"
                 />
@@ -186,7 +187,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       {!pathname.startsWith("/admin") && (
-        <div className="rounded-2xl bg-[#0D0D0F] text-white p-4 space-y-3.5">
+        <div className="rounded-2xl bg-[#0D0D0F] dark:bg-zinc-900 dark:border dark:border-border text-white p-4 space-y-3.5">
           <div className="h-9 w-9 rounded-lg bg-[#F05223] flex items-center justify-center">
             <Flame className="h-4 w-4 text-white" aria-hidden="true" />
           </div>
@@ -215,23 +216,23 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <DashboardSearchContext.Provider value={{ searchQuery, setSearchQuery }}>
-      <div className="min-h-screen bg-[#F4F4F5] text-[#0D0D0F] flex">
+      <div className="min-h-screen bg-background text-foreground flex">
         {/* Desktop Sidebar */}
-        <aside className="hidden md:flex md:w-60 md:flex-col bg-white border-r border-[#E4E4E7] px-4 py-5 sticky top-0 h-screen shrink-0">
+        <aside className="hidden md:flex md:w-60 md:flex-col bg-card border-r border-border px-4 py-5 sticky top-0 h-screen shrink-0">
           {sidebarContent}
         </aside>
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
           <div
-            className="fixed inset-0 z-50 md:hidden bg-black/35 flex"
+            className="fixed inset-0 z-50 md:hidden bg-black/50 flex"
             onClick={() => setMobileMenuOpen(false)}
           >
             <div
               role="dialog"
               aria-modal="true"
               aria-label="Mobile navigation"
-              className="w-72 max-w-[85vw] bg-white h-full p-5 border-r border-[#E4E4E7] flex flex-col"
+              className="w-72 max-w-[85vw] bg-card h-full p-5 border-r border-border flex flex-col"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex justify-end mb-2">
@@ -239,7 +240,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
                   aria-label="Close navigation menu"
-                  className="h-11 w-11 rounded-lg border border-[#E4E4E7] flex items-center justify-center text-zinc-600"
+                  className="h-11 w-11 rounded-lg border border-border flex items-center justify-center text-muted-foreground hover:text-foreground"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -251,13 +252,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         {/* Main Column */}
         <div className="flex-1 flex flex-col min-w-0">
-          <header className="h-16 px-4 md:px-7 flex items-center justify-between gap-3 border-b border-[#E4E4E7] bg-white sticky top-0 z-20">
+          <header className="h-16 px-4 md:px-7 flex items-center justify-between gap-3 border-b border-border bg-card sticky top-0 z-20">
             <div className="flex items-center gap-2.5 flex-1 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Open navigation menu"
-                className="md:hidden h-11 w-11 rounded-lg border border-[#E4E4E7] bg-white flex items-center justify-center text-[#0D0D0F] shrink-0"
+                className="md:hidden h-11 w-11 rounded-lg border border-border bg-card flex items-center justify-center text-foreground shrink-0"
               >
                 <Menu className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -265,7 +266,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {showSearch ? (
                 <div className="relative flex-1 max-w-sm">
                   <Search
-                    className="h-4 w-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2"
+                    className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2"
                     aria-hidden="true"
                   />
                   <input
@@ -274,7 +275,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search ideas, hooks, topics..."
-                    className="w-full h-10 pl-9 pr-3 rounded-[10px] bg-[#F4F4F5] border border-transparent focus:border-[#0D0D0F] focus:bg-white text-xs text-[#0D0D0F] placeholder:text-zinc-500 outline-none transition-colors"
+                    className="w-full h-10 pl-9 pr-3 rounded-[10px] bg-secondary border border-transparent focus:border-foreground focus:bg-card text-xs text-foreground placeholder:text-muted-foreground outline-none transition-colors"
                   />
                 </div>
               ) : (
@@ -283,10 +284,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
 
             <div className="flex items-center gap-2.5 shrink-0">
+              <ThemeToggle />
               <Link
                 href="/settings"
                 aria-label="Positioning settings"
-                className="h-10 w-10 rounded-lg border border-[#E4E4E7] bg-white flex items-center justify-center text-zinc-700 hover:text-[#0D0D0F] hover:border-zinc-300 transition-colors"
+                className="h-10 w-10 rounded-lg border border-border bg-card flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors"
               >
                 <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
               </Link>
@@ -294,15 +296,15 @@ export function AppShell({ children }: { children: ReactNode }) {
               {mePending ? (
                 <Skeleton className="hidden sm:block h-10 w-32 rounded-lg" />
               ) : user ? (
-                <div className="hidden sm:flex items-center gap-2.5 pl-1.5 pr-2 py-1 rounded-lg border border-[#E4E4E7] bg-white">
-                  <div className="h-7 w-7 rounded-md bg-[#0D0D0F] text-white text-[11px] font-semibold flex items-center justify-center">
+                <div className="hidden sm:flex items-center gap-2.5 pl-1.5 pr-2 py-1 rounded-lg border border-border bg-card">
+                  <div className="h-7 w-7 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold flex items-center justify-center">
                     {initials}
                   </div>
                   <div className="leading-tight pr-1">
-                    <p className="text-xs font-semibold text-[#0D0D0F]">
+                    <p className="text-xs font-semibold text-foreground">
                       {user.name}
                     </p>
-                    <p className="text-[10px] text-zinc-600 capitalize">
+                    <p className="text-[10px] text-muted-foreground capitalize">
                       {user.role}
                     </p>
                   </div>
@@ -310,7 +312,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     type="button"
                     onClick={handleLogout}
                     aria-label="Sign out"
-                    className="h-8 w-8 rounded-md flex items-center justify-center text-zinc-600 hover:text-[#0D0D0F] hover:bg-zinc-100 transition-colors"
+                    className="h-8 w-8 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
                   >
                     <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>

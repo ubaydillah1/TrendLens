@@ -83,17 +83,17 @@ export function IdeaDetailDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/35 flex justify-end"
+      className="fixed inset-0 z-50 bg-black/50 flex justify-end"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="idea-drawer-title"
-        className="w-full max-w-xl bg-white h-full overflow-y-auto border-l border-[#E4E4E7] p-6 md:p-7 space-y-6"
+        className="w-full max-w-xl bg-card h-full overflow-y-auto border-l border-border p-6 md:p-7 space-y-6"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-3 pb-3 border-b border-zinc-100">
+        <div className="flex items-center justify-between gap-3 pb-3 border-b border-border">
           {showNav ? (
             <div className="flex items-center gap-2">
               <Button
@@ -108,7 +108,7 @@ export function IdeaDetailDrawer({
                 <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Prev</span>
               </Button>
-              <span className="text-xs font-mono tabular-nums text-zinc-600 px-1">
+              <span className="text-xs font-mono tabular-nums text-muted-foreground px-1">
                 {String(currentIndex + 1).padStart(2, "0")} /{" "}
                 {String(totalCount).padStart(2, "0")}
               </span>
@@ -126,7 +126,7 @@ export function IdeaDetailDrawer({
               </Button>
             </div>
           ) : (
-            <span className="text-xs font-semibold text-zinc-600">
+            <span className="text-xs font-semibold text-muted-foreground">
               Script brief
             </span>
           )}
@@ -135,35 +135,35 @@ export function IdeaDetailDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close idea details"
-            className="h-9 w-9 rounded-lg border border-[#E4E4E7] flex items-center justify-center text-zinc-600 hover:text-[#0D0D0F] hover:border-zinc-300 shrink-0"
+            className="h-9 w-9 rounded-lg border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-zinc-300 dark:hover:border-zinc-600 shrink-0"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
         <div className="space-y-2">
-          <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#F05223]/10 text-[#C2410C]">
+          <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#F05223]/10 text-[#C2410C] dark:text-[#F05223]">
             {idea.category}
           </span>
           <h2
             id="idea-drawer-title"
-            className="text-lg font-semibold tracking-tight text-[#0D0D0F] leading-snug"
+            className="text-lg font-semibold tracking-tight text-foreground leading-snug"
           >
             {idea.topic_title}
           </h2>
           {idea.source_technical_topic && (
-            <p className="text-xs text-zinc-600">
+            <p className="text-xs text-muted-foreground">
               Source topic: {idea.source_technical_topic}
             </p>
           )}
         </div>
 
         {idea.technical_datapoint && (
-          <div className="rounded-[10px] bg-[#F4F4F5] border border-[#E4E4E7] p-4 space-y-1">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-600">
+          <div className="rounded-[10px] bg-secondary border border-border p-4 space-y-1">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               Technical Datapoint
             </p>
-            <p className="text-xs font-mono text-[#0D0D0F] leading-relaxed">
+            <p className="text-xs font-mono text-foreground leading-relaxed">
               {idea.technical_datapoint}
             </p>
           </div>
@@ -171,7 +171,7 @@ export function IdeaDetailDrawer({
 
         {idea.viral_hooks?.length > 0 && (
           <div className="space-y-2.5">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Spoken Viral Hooks
             </h3>
             <div className="space-y-2">
@@ -181,9 +181,9 @@ export function IdeaDetailDrawer({
                 return (
                   <div
                     key={key}
-                    className="rounded-[10px] border border-[#E4E4E7] bg-white px-3.5 py-2.5 flex items-start justify-between gap-3"
+                    className="rounded-[10px] border border-border bg-card px-3.5 py-2.5 flex items-start justify-between gap-3"
                   >
-                    <p className="text-xs text-[#0D0D0F] leading-relaxed">
+                    <p className="text-xs text-foreground leading-relaxed">
                       &ldquo;{hook}&rdquo;
                     </p>
                     <Button
@@ -218,10 +218,10 @@ export function IdeaDetailDrawer({
 
         {idea.visual_hook_direction && (
           <div className="space-y-1.5">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Visual Direction (0 to 3s)
             </h3>
-            <p className="text-xs text-zinc-700 leading-relaxed">
+            <p className="text-xs text-foreground/90 leading-relaxed">
               {idea.visual_hook_direction}
             </p>
           </div>
@@ -230,7 +230,7 @@ export function IdeaDetailDrawer({
         {idea.content_outline?.length > 0 && (
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Content Outline
               </h3>
               <Button
@@ -262,9 +262,9 @@ export function IdeaDetailDrawer({
               {idea.content_outline.map((step, idx) => (
                 <li
                   key={idx}
-                  className="flex items-start gap-2.5 text-xs text-zinc-700"
+                  className="flex items-start gap-2.5 text-xs text-foreground/90"
                 >
-                  <span className="h-5 w-5 rounded-md bg-[#0D0D0F] text-white text-[11px] font-mono font-semibold flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="h-5 w-5 rounded-md bg-primary text-primary-foreground text-[11px] font-mono font-semibold flex items-center justify-center shrink-0 mt-0.5">
                     {idx + 1}
                   </span>
                   <span className="leading-relaxed">{step}</span>
@@ -276,7 +276,7 @@ export function IdeaDetailDrawer({
 
         <div className="grid grid-cols-1 gap-3">
           {idea.engagement_cta && (
-            <div className="rounded-2xl bg-[#0D0D0F] text-white p-4 space-y-1">
+            <div className="rounded-2xl bg-[#0D0D0F] dark:bg-zinc-900 dark:border dark:border-border text-white p-4 space-y-1">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-300">
                 Engagement CTA
               </p>
@@ -284,19 +284,19 @@ export function IdeaDetailDrawer({
             </div>
           )}
           {idea.why_it_works && (
-            <div className="rounded-2xl border border-[#E4E4E7] p-4 space-y-1">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-600">
+            <div className="rounded-2xl border border-border p-4 space-y-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Why It Works
               </p>
-              <p className="text-xs text-zinc-700 leading-relaxed">
+              <p className="text-xs text-foreground/90 leading-relaxed">
                 {idea.why_it_works}
               </p>
             </div>
           )}
         </div>
 
-        <div className="space-y-2.5 pt-3 border-t border-[#E4E4E7]">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
+        <div className="space-y-2.5 pt-3 border-t border-border">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Triple Reference Pack
           </h3>
           <div className="flex flex-wrap gap-2">
@@ -305,7 +305,7 @@ export function IdeaDetailDrawer({
                 href={idea.news_source_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E4E4E7] text-xs font-medium text-[#0D0D0F] hover:border-[#0D0D0F] transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs font-medium text-foreground hover:border-foreground transition-colors"
               >
                 <Flame
                   className="h-3.5 w-3.5 text-[#F05223]"
@@ -313,7 +313,7 @@ export function IdeaDetailDrawer({
                 />
                 <span>News Source</span>
                 <ExternalLink
-                  className="h-3 w-3 text-zinc-500"
+                  className="h-3 w-3 text-muted-foreground"
                   aria-hidden="true"
                 />
               </a>
@@ -323,15 +323,15 @@ export function IdeaDetailDrawer({
                 href={idea.community_discussion_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E4E4E7] text-xs font-medium text-[#0D0D0F] hover:border-[#0D0D0F] transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs font-medium text-foreground hover:border-foreground transition-colors"
               >
                 <MessageSquare
-                  className="h-3.5 w-3.5 text-zinc-600"
+                  className="h-3.5 w-3.5 text-muted-foreground"
                   aria-hidden="true"
                 />
                 <span>HN / Discussion</span>
                 <ExternalLink
-                  className="h-3 w-3 text-zinc-500"
+                  className="h-3 w-3 text-muted-foreground"
                   aria-hidden="true"
                 />
               </a>
@@ -341,7 +341,7 @@ export function IdeaDetailDrawer({
                 href={idea.inspiration_video_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E4E4E7] text-xs font-medium text-[#0D0D0F] hover:border-[#0D0D0F] transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border text-xs font-medium text-foreground hover:border-foreground transition-colors"
               >
                 <Video
                   className="h-3.5 w-3.5 text-[#F05223]"
@@ -349,7 +349,7 @@ export function IdeaDetailDrawer({
                 />
                 <span>YouTube Hook</span>
                 <ExternalLink
-                  className="h-3 w-3 text-zinc-500"
+                  className="h-3 w-3 text-muted-foreground"
                   aria-hidden="true"
                 />
               </a>
