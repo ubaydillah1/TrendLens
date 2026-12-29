@@ -14,6 +14,7 @@ type ResearchRepository interface {
 	GetLatestReportByUserID(ctx context.Context, userID uuid.UUID) (*model.ResearchReport, error)
 	GetReportsByUserID(ctx context.Context, userID uuid.UUID, limit, offset int) ([]model.ResearchReport, error)
 	GetReportByID(ctx context.Context, id uuid.UUID) (*model.ResearchReport, error)
+	GetAllIdeasByUserID(ctx context.Context, userID uuid.UUID, limit, offset int) ([]model.ContentIdea, int64, error)
 }
 
 type researchRepository struct {
@@ -68,4 +69,28 @@ func (r *researchRepository) GetReportByID(ctx context.Context, id uuid.UUID) (*
 		return nil, err
 	}
 	return &report, nil
+}
+
+func (r *researchRepository) GetAllIdeasByUserID(ctx context.Context, userID uuid.UUID, limit, offset int) ([]model.ContentIdea, int64, error) {
+	var total int64
+	baseQuery := r.db.WithContext(ctx).
+		Model(&model.ContentIdea{}).
+		Joins("JOIN research_reports ON research_reports.id = content_ideas.report_id").
+		Where("research_reports.user_id = ?", userID)
+
+	if err := baseQuery.Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
+
+	var ideas []model.ContentIdea
+	err := baseQuery.
+		Order("content_ideas.created_at DESC").
+		Limit(limit).
+		Offset(offset).
+		Find(&ideas).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return ideas, total, nil
 }

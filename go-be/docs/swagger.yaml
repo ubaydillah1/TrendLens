@@ -1,5 +1,18 @@
 basePath: /api/v1
 definitions:
+  dto.AllIdeasResponse:
+    properties:
+      ideas:
+        items:
+          $ref: '#/definitions/model.ContentIdea'
+        type: array
+      limit:
+        type: integer
+      offset:
+        type: integer
+      total:
+        type: integer
+    type: object
   dto.ResearchTriggerRequest:
     properties:
       language:
@@ -134,6 +147,10 @@ definitions:
       ideas:
         items:
           $ref: '#/definitions/model.ContentIdea'
+        type: array
+      raw_news:
+        items:
+          type: object
         type: array
       target_niche:
         type: string
@@ -402,6 +419,35 @@ paths:
       security:
       - CookieAuth: []
       summary: List research report history
+      tags:
+      - Research
+  /research/ideas:
+    get:
+      parameters:
+      - description: Page size (default 20, max 100)
+        in: query
+        name: limit
+        type: integer
+      - description: Offset (default 0)
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.AllIdeasResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: List all synthesized content ideas across reports
       tags:
       - Research
   /research/latest:

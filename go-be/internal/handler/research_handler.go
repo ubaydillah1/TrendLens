@@ -164,3 +164,32 @@ func (h *ResearchHandler) GetReportByID(c *gin.Context) {
 
 	c.JSON(http.StatusOK, report)
 }
+
+// GetAllIdeas godoc
+// @Summary      List all synthesized content ideas across reports
+// @Tags         Research
+// @Produce      json
+// @Security     CookieAuth
+// @Param        limit   query     int  false  "Page size (default 20, max 100)"
+// @Param        offset  query     int  false  "Offset (default 0)"
+// @Success      200     {object}  dto.AllIdeasResponse
+// @Failure      401     {object}  map[string]string
+// @Router       /research/ideas [get]
+func (h *ResearchHandler) GetAllIdeas(c *gin.Context) {
+	userID, ok := middleware.GetUserID(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
+
+	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "20"))
+	offset, _ := strconv.Atoi(c.DefaultQuery("offset", "0"))
+
+	resp, err := h.researchService.GetAllIdeas(c.Request.Context(), userID, limit, offset)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to fetch ideas"})
+		return
+	}
+
+	c.JSON(http.StatusOK, resp)
+}

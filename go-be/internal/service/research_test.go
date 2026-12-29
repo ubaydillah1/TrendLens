@@ -21,6 +21,7 @@ type mockResearchRepo struct {
 	getLatestByUserIDFn func(ctx context.Context, userID uuid.UUID) (*model.ResearchReport, error)
 	getByUserIDFn       func(ctx context.Context, userID uuid.UUID, limit, offset int) ([]model.ResearchReport, error)
 	getByIDFn           func(ctx context.Context, id uuid.UUID) (*model.ResearchReport, error)
+	getAllIdeasFn       func(ctx context.Context, userID uuid.UUID, limit, offset int) ([]model.ContentIdea, int64, error)
 }
 
 func (m *mockResearchRepo) CreateReport(ctx context.Context, report *model.ResearchReport) error {
@@ -49,6 +50,13 @@ func (m *mockResearchRepo) GetReportByID(ctx context.Context, id uuid.UUID) (*mo
 		return m.getByIDFn(ctx, id)
 	}
 	return nil, gorm.ErrRecordNotFound
+}
+
+func (m *mockResearchRepo) GetAllIdeasByUserID(ctx context.Context, userID uuid.UUID, limit, offset int) ([]model.ContentIdea, int64, error) {
+	if m.getAllIdeasFn != nil {
+		return m.getAllIdeasFn(ctx, userID, limit, offset)
+	}
+	return nil, 0, nil
 }
 
 func TestResearchService_TriggerResearch(t *testing.T) {
@@ -212,6 +220,25 @@ func TestResearchService_Queries(t *testing.T) {
 		r, err := svc.GetReportByID(ctx, uid, rid)
 		if err != nil || r.ID != rid {
 			t.Fatalf("got (%v, %v)", r, err)
+		}
+	})
+
+	t.Run("get all ideas clamps limit and offset", func(t *testing.T) {
+		var gotLimit, gotOffset int
+		resRepo := &mockResearchRepo{
+			getAllIdeasFn: func(ctx context.Context, userID uuid.UUID, limit, offset int) ([]model.ContentIdea, int64, error) {
+				gotLimit, gotOffset = limit, offset
+				return []model.ContentIdea{{TopicTitle: "Idea A"}}, 1, nil
+			},
+		}
+		svc := NewResearchService(resRepo, &mockUserRepo{}, nil)
+		resp, err := svc.GetAllIdeas(ctx, uid, 0, -2)
+		if err != nil || resp.Total != 1 || gotLimit != 20 || gotOffset != 0 {
+			t.Fatalf("unexpected response (%+v, %v), gotLimit=%d gotOffset=%d", resp, err, gotLimit, gotOffset)
+		}
+		_, _ = svc.GetAllIdeas(ctx, uid, 500, 10)
+		if gotLimit != 100 || gotOffset != 10 {
+			t.Fatalf("got (%d, %d), want (100, 10)", gotLimit, gotOffset)
 		}
 	})
 }

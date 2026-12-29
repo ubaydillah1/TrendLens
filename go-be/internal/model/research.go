@@ -7,14 +7,24 @@ import (
 	"gorm.io/datatypes"
 )
 
+type SourceNewsItem struct {
+	Source          string `json:"source"`
+	Topic           string `json:"topic"`
+	ArticleURL      string `json:"article_url"`
+	DiscussionURL   string `json:"discussion_url"`
+	EngagementScore int    `json:"engagement_score"`
+	CommentsCount   int    `json:"comments_count"`
+}
+
 type ResearchReport struct {
-	ID              uuid.UUID `gorm:"type:uuid;primaryKey;default:gen_random_uuid()" json:"id"`
-	UserID          uuid.UUID `gorm:"type:uuid;index;not null" json:"user_id"`
-	Date            string    `gorm:"index;not null" json:"date"`
-	TargetNiche     string    `json:"target_niche"`
-	UserPositioning string    `gorm:"type:text" json:"user_positioning"`
-	CreatedAt       time.Time `json:"created_at"`
-	UpdatedAt       time.Time `json:"updated_at"`
+	ID              uuid.UUID                         `gorm:"type:uuid;primaryKey;default:gen_random_uuid()" json:"id"`
+	UserID          uuid.UUID                         `gorm:"type:uuid;index;not null" json:"user_id"`
+	Date            string                            `gorm:"index;not null" json:"date"`
+	TargetNiche     string                            `json:"target_niche"`
+	UserPositioning string                            `gorm:"type:text" json:"user_positioning"`
+	RawNews         datatypes.JSONSlice[SourceNewsItem] `gorm:"type:jsonb" json:"raw_news" swaggertype:"array,object"`
+	CreatedAt       time.Time                         `json:"created_at"`
+	UpdatedAt       time.Time                         `json:"updated_at"`
 
 	Ideas []ContentIdea `gorm:"foreignKey:ReportID;constraint:OnDelete:CASCADE" json:"ideas"`
 }

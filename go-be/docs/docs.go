@@ -299,6 +299,53 @@ const docTemplate = `{
                 }
             }
         },
+        "/research/ideas": {
+            "get": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Research"
+                ],
+                "summary": "List all synthesized content ideas across reports",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Page size (default 20, max 100)",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Offset (default 0)",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dto.AllIdeasResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/research/latest": {
             "get": {
                 "security": [
@@ -563,6 +610,26 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "dto.AllIdeasResponse": {
+            "type": "object",
+            "properties": {
+                "ideas": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/model.ContentIdea"
+                    }
+                },
+                "limit": {
+                    "type": "integer"
+                },
+                "offset": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            }
+        },
         "dto.ResearchTriggerRequest": {
             "type": "object",
             "properties": {
@@ -762,6 +829,12 @@ const docTemplate = `{
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/model.ContentIdea"
+                    }
+                },
+                "raw_news": {
+                    "type": "array",
+                    "items": {
+                        "type": "object"
                     }
                 },
                 "target_niche": {

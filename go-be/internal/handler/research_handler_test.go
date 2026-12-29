@@ -18,10 +18,11 @@ import (
 )
 
 type mockResearchService struct {
-	triggerFn    func(ctx context.Context, userID uuid.UUID, req dto.ResearchTriggerRequest) (*model.ResearchReport, error)
-	getLatestFn  func(ctx context.Context, userID uuid.UUID) (*model.ResearchReport, error)
-	getHistoryFn func(ctx context.Context, userID uuid.UUID, limit, offset int) ([]model.ResearchReport, error)
-	getByIDFn    func(ctx context.Context, userID, reportID uuid.UUID) (*model.ResearchReport, error)
+	triggerFn     func(ctx context.Context, userID uuid.UUID, req dto.ResearchTriggerRequest) (*model.ResearchReport, error)
+	getLatestFn   func(ctx context.Context, userID uuid.UUID) (*model.ResearchReport, error)
+	getHistoryFn  func(ctx context.Context, userID uuid.UUID, limit, offset int) ([]model.ResearchReport, error)
+	getByIDFn     func(ctx context.Context, userID, reportID uuid.UUID) (*model.ResearchReport, error)
+	getAllIdeasFn func(ctx context.Context, userID uuid.UUID, limit, offset int) (*dto.AllIdeasResponse, error)
 }
 
 func (m *mockResearchService) TriggerResearch(ctx context.Context, userID uuid.UUID, req dto.ResearchTriggerRequest) (*model.ResearchReport, error) {
@@ -35,6 +36,12 @@ func (m *mockResearchService) GetReportHistory(ctx context.Context, userID uuid.
 }
 func (m *mockResearchService) GetReportByID(ctx context.Context, userID, reportID uuid.UUID) (*model.ResearchReport, error) {
 	return m.getByIDFn(ctx, userID, reportID)
+}
+func (m *mockResearchService) GetAllIdeas(ctx context.Context, userID uuid.UUID, limit, offset int) (*dto.AllIdeasResponse, error) {
+	if m.getAllIdeasFn != nil {
+		return m.getAllIdeasFn(ctx, userID, limit, offset)
+	}
+	return &dto.AllIdeasResponse{}, nil
 }
 
 func TestResearchHandler_Unauthorized(t *testing.T) {
@@ -204,6 +211,31 @@ func TestResearchHandler_Queries(t *testing.T) {
 			if w.Code != tc.want {
 				t.Fatalf("%s: got %d, want %d", tc.name, w.Code, tc.want)
 			}
+		}
+	})
+
+	t.Run("get all ideas", func(t *testing.T) {
+		h := NewResearchHandler(&mockResearchService{
+			getAllIdeasFn: func(ctx context.Context, userID uuid.UUID, limit, offset int) (*dto.AllIdeasResponse, error) {
+				if limit == 99 {
+					return nil, errors.New("db")
+				}
+				return &dto.AllIdeasResponse{Total: 1}, nil
+			},
+		})
+		r := gin.New()
+		r.GET("/ideas", withAuthUser(uid), h.GetAllIdeas)
+
+		wErr := httptest.NewRecorder()
+		r.ServeHTTP(wErr, httptest.NewRequest(http.MethodGet, "/ideas?limit=99", nil))
+		if wErr.Code != http.StatusInternalServerError {
+			t.Fatalf("got %d, want 500", wErr.Code)
+		}
+
+		wOK := httptest.NewRecorder()
+		r.ServeHTTP(wOK, httptest.NewRequest(http.MethodGet, "/ideas?limit=20&offset=0", nil))
+		if wOK.Code != http.StatusOK {
+			t.Fatalf("got %d, want 200", wOK.Code)
 		}
 	})
 }

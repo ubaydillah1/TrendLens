@@ -147,6 +147,7 @@ func main() {
 				research.POST("/trigger", researchHandler.TriggerResearch)
 				research.GET("/latest", researchHandler.GetLatestReport)
 				research.GET("/history", researchHandler.GetReportHistory)
+				research.GET("/ideas", researchHandler.GetAllIdeas)
 				research.GET("/:id", researchHandler.GetReportByID)
 			}
 		}

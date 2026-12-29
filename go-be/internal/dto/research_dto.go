@@ -1,5 +1,7 @@
 package dto
 
+import "trendlens-core/internal/model"
+
 type PythonResearchRequest struct {
 	Niche           string `json:"niche"`
 	UserPositioning string `json:"user_positioning"`
@@ -12,11 +14,21 @@ type PythonResearchResponse struct {
 	Data    PythonReportData `json:"data"`
 }
 
+type PythonSourceNewsItem struct {
+	Source          string `json:"source"`
+	Topic           string `json:"topic"`
+	ArticleURL      string `json:"article_url"`
+	DiscussionURL   string `json:"discussion_url"`
+	EngagementScore int    `json:"engagement_score"`
+	CommentsCount   int    `json:"comments_count"`
+}
+
 type PythonReportData struct {
-	Date            string              `json:"date"`
-	TargetNiche     string              `json:"target_niche"`
-	UserPositioning string              `json:"user_positioning"`
-	Ideas           []PythonContentIdea `json:"ideas"`
+	Date            string                 `json:"date"`
+	TargetNiche     string                 `json:"target_niche"`
+	UserPositioning string                 `json:"user_positioning"`
+	Ideas           []PythonContentIdea    `json:"ideas"`
+	RawNews         []PythonSourceNewsItem `json:"raw_news"`
 }
 
 type PythonContentIdea struct {
@@ -38,4 +50,11 @@ type ResearchTriggerRequest struct {
 	Niche           string `json:"niche,omitempty"`
 	UserPositioning string `json:"user_positioning,omitempty"`
 	Language        string `json:"language,omitempty" binding:"omitempty,oneof=id en"`
+}
+
+type AllIdeasResponse struct {
+	Ideas  []model.ContentIdea `json:"ideas"`
+	Total  int64               `json:"total"`
+	Limit  int                 `json:"limit"`
+	Offset int                 `json:"offset"`
 }

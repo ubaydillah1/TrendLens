@@ -20,6 +20,7 @@ type ResearchService interface {
 	GetLatestReport(ctx context.Context, userID uuid.UUID) (*model.ResearchReport, error)
 	GetReportHistory(ctx context.Context, userID uuid.UUID, limit, offset int) ([]model.ResearchReport, error)
 	GetReportByID(ctx context.Context, userID, reportID uuid.UUID) (*model.ResearchReport, error)
+	GetAllIdeas(ctx context.Context, userID uuid.UUID, limit, offset int) (*dto.AllIdeasResponse, error)
 }
 
 type researchService struct {
@@ -108,11 +109,24 @@ func (s *researchService) TriggerResearch(ctx context.Context, userID uuid.UUID,
 		})
 	}
 
+	rawNews := make([]model.SourceNewsItem, 0, len(aiResp.RawNews))
+	for _, n := range aiResp.RawNews {
+		rawNews = append(rawNews, model.SourceNewsItem{
+			Source:          n.Source,
+			Topic:           n.Topic,
+			ArticleURL:      n.ArticleURL,
+			DiscussionURL:   n.DiscussionURL,
+			EngagementScore: n.EngagementScore,
+			CommentsCount:   n.CommentsCount,
+		})
+	}
+
 	report := &model.ResearchReport{
 		UserID:          userID,
 		Date:            reportDate,
 		TargetNiche:     aiResp.TargetNiche,
 		UserPositioning: aiResp.UserPositioning,
+		RawNews:         datatypes.JSONSlice[model.SourceNewsItem](rawNews),
 		Ideas:           ideas,
 	}
 
@@ -150,4 +164,28 @@ func (s *researchService) GetReportByID(ctx context.Context, userID, reportID uu
 		return nil, ErrForbidden
 	}
 	return report, nil
+}
+
+func (s *researchService) GetAllIdeas(ctx context.Context, userID uuid.UUID, limit, offset int) (*dto.AllIdeasResponse, error) {
+	if limit <= 0 {
+		limit = 20
+	}
+	if limit > 100 {
+		limit = 100
+	}
+	if offset < 0 {
+		offset = 0
+	}
+
+	ideas, total, err := s.researchRepo.GetAllIdeasByUserID(ctx, userID, limit, offset)
+	if err != nil {
+		return nil, err
+	}
+
+	return &dto.AllIdeasResponse{
+		Ideas:  ideas,
+		Total:  total,
+		Limit:  limit,
+		Offset: offset,
+	}, nil
 }
