@@ -23,6 +23,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useSettings } from "@/features/settings";
 import { ApiError } from "@/lib/api";
 import {
+  useAllIdeas,
   useLatestReport,
   useReportHistory,
 } from "../queries/use-research";
@@ -31,35 +32,65 @@ import { IdeaDetailDrawer } from "./idea-detail-drawer";
 import { CategoryBreakdownChart, CategoryMixArc } from "./overview-charts";
 import { TriggerResearchModal } from "./trigger-research-modal";
 
+type TimeRange = "all" | "daily" | "monthly";
+
+const TIME_RANGE_OPTIONS: FilterDropdownOption[] = [
+  { value: "all", label: "All time" },
+  { value: "daily", label: "Daily (24h)" },
+  { value: "monthly", label: "Monthly (30d)" },
+];
+
+const MS_DAY = 24 * 60 * 60 * 1000;
+
 export function ResearchOverviewView() {
   const router = useRouter();
   const {
     data: latestReport,
-    isPending: reportPending,
-    error: reportError,
+    isPending: latestPending,
+    error: latestError,
     refetch: refetchLatest,
   } = useLatestReport();
-  const { data: history } = useReportHistory(25, 0);
+  const { data: allIdeasResp, isPending: allIdeasPending } = useAllIdeas(
+    100,
+    0,
+  );
+  const { data: history } = useReportHistory(50, 0);
   const { data: settings } = useSettings();
 
   const { searchQuery, setSearchQuery } = useDashboardSearch();
+  const [timeRange, setTimeRange] = useState<TimeRange>("all");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedIdea, setSelectedIdea] = useState<ContentIdea | null>(null);
   const [triggerOpen, setTriggerOpen] = useState(false);
+  const [nowMs, setNowMs] = useState<number | null>(null);
 
   const isNoReportYet =
-    reportError instanceof ApiError && reportError.status === 404;
+    latestError instanceof ApiError && latestError.status === 404;
 
-  const ideas = useMemo(() => latestReport?.ideas ?? [], [latestReport]);
+  const isLoading = latestPending && allIdeasPending;
+
+  const scopedReports = useMemo(() => {
+    const list = history ?? [];
+    if (timeRange === "all" || nowMs === null) return list;
+    const cutoff = nowMs - (timeRange === "daily" ? MS_DAY : 30 * MS_DAY);
+    return list.filter((r) => new Date(r.created_at).getTime() >= cutoff);
+  }, [history, timeRange, nowMs]);
+
+  const scopedIdeas = useMemo(() => {
+    const base = allIdeasResp?.ideas ?? latestReport?.ideas ?? [];
+    if (timeRange === "all" || nowMs === null) return base;
+    const cutoff = nowMs - (timeRange === "daily" ? MS_DAY : 30 * MS_DAY);
+    return base.filter((idea) => new Date(idea.created_at).getTime() >= cutoff);
+  }, [allIdeasResp, latestReport, timeRange, nowMs]);
 
   const categoryCounts = useMemo(() => {
     const map = new Map<string, number>();
     for (const c of CONTENT_CATEGORIES) map.set(c, 0);
-    for (const idea of ideas) {
+    for (const idea of scopedIdeas) {
       map.set(idea.category, (map.get(idea.category) ?? 0) + 1);
     }
     return map;
-  }, [ideas]);
+  }, [scopedIdeas]);
 
   const topCategory = useMemo(() => {
     let best: string = CONTENT_CATEGORIES[0];
@@ -75,7 +106,7 @@ export function ResearchOverviewView() {
 
   const filteredIdeas = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return ideas.filter((idea) => {
+    return scopedIdeas.filter((idea) => {
       const catMatch =
         selectedCategory === "All" || idea.category === selectedCategory;
       const qMatch =
@@ -85,33 +116,29 @@ export function ResearchOverviewView() {
         idea.category.toLowerCase().includes(q);
       return catMatch && qMatch;
     });
-  }, [ideas, selectedCategory, searchQuery]);
+  }, [scopedIdeas, selectedCategory, searchQuery]);
 
-  const totalIdeas = ideas.length;
+  const totalIdeas = scopedIdeas.length;
   const hotTakeShare =
     totalIdeas > 0
       ? Math.round(
-        ((categoryCounts.get("Debate / Hot Take") ?? 0) / totalIdeas) * 100,
-      )
+          ((categoryCounts.get("Debate / Hot Take") ?? 0) / totalIdeas) * 100,
+        )
       : 0;
   const utilityShare =
     totalIdeas > 0
       ? Math.round(
-        ((categoryCounts.get("Utility Hack") ?? 0) / totalIdeas) * 100,
-      )
+          ((categoryCounts.get("Utility Hack") ?? 0) / totalIdeas) * 100,
+        )
       : 0;
-  const otherShare = totalIdeas > 0 ? Math.max(0, 100 - hotTakeShare - utilityShare) : 0;
+  const otherShare =
+    totalIdeas > 0 ? Math.max(0, 100 - hotTakeShare - utilityShare) : 0;
 
   const formattedDate = latestReport?.created_at
     ? `${latestReport.created_at.slice(0, 16).replace("T", " ")} UTC`
     : latestReport?.date
       ? latestReport.date.slice(0, 10)
       : "No report yet";
-
-  const categoryOptions: FilterDropdownOption[] = [
-    { value: "All", label: "All categories" },
-    ...CONTENT_CATEGORIES.map((c) => ({ value: c, label: c })),
-  ];
 
   return (
     <>
@@ -121,11 +148,25 @@ export function ResearchOverviewView() {
             Research overview
           </h1>
           <div className="flex items-center gap-2 flex-wrap">
+            {selectedCategory !== "All" && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setSelectedCategory("All")}
+                className="h-10 px-3"
+              >
+                Category: {selectedCategory} ×
+              </Button>
+            )}
             <FilterDropdown
-              ariaLabel="Filter by category"
-              value={selectedCategory}
-              options={categoryOptions}
-              onChange={setSelectedCategory}
+              ariaLabel="Filter overview by time range"
+              value={timeRange}
+              options={TIME_RANGE_OPTIONS}
+              onChange={(val) => {
+                setNowMs(Date.now());
+                setTimeRange(val as TimeRange);
+              }}
             />
             <div className="h-10 px-3.5 rounded-lg bg-white border border-[#E4E4E7] text-xs font-mono font-medium text-zinc-700 flex items-center">
               {formattedDate}
@@ -140,7 +181,7 @@ export function ResearchOverviewView() {
               <p className="text-xs font-medium text-zinc-600">
                 Synthesized ideas
               </p>
-              {reportPending ? (
+              {isLoading ? (
                 <Skeleton className="h-8 w-12 mt-1" />
               ) : (
                 <p className="text-[28px] font-semibold tracking-tight font-mono tabular-nums text-[#0D0D0F]">
@@ -153,7 +194,11 @@ export function ResearchOverviewView() {
                 <FileText className="h-4 w-4" aria-hidden="true" />
               </div>
               <span className="text-[11px] font-medium text-zinc-600">
-                Latest batch
+                {timeRange === "all"
+                  ? "All time"
+                  : timeRange === "daily"
+                    ? "Last 24h"
+                    : "Last 30d"}
               </span>
             </div>
           </div>
@@ -164,7 +209,7 @@ export function ResearchOverviewView() {
                 Saved reports
               </p>
               <p className="text-[28px] font-semibold tracking-tight font-mono tabular-nums text-[#0D0D0F]">
-                {history?.length ?? 0}
+                {scopedReports.length}
               </p>
             </div>
             <div className="flex flex-col items-end gap-2">
@@ -182,7 +227,7 @@ export function ResearchOverviewView() {
               <p className="text-xs font-medium text-zinc-600">
                 Dominant bucket
               </p>
-              {reportPending ? (
+              {isLoading ? (
                 <Skeleton className="h-8 w-12 mt-1" />
               ) : (
                 <p className="text-[28px] font-semibold tracking-tight font-mono tabular-nums text-[#0D0D0F]">
@@ -194,7 +239,7 @@ export function ResearchOverviewView() {
               <div className="h-10 w-10 rounded-full bg-[#F05223] text-white flex items-center justify-center">
                 <AlertTriangle className="h-4 w-4" aria-hidden="true" />
               </div>
-              {reportPending ? (
+              {isLoading ? (
                 <Skeleton className="h-3.5 w-20" />
               ) : (
                 <span className="text-[11px] font-semibold text-[#C2410C] truncate max-w-[130px]">
@@ -229,7 +274,7 @@ export function ResearchOverviewView() {
         {/* Middle Row: Bar Chart + Creator Positioning */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div className="lg:col-span-8">
-            {reportPending ? (
+            {isLoading ? (
               <div className="bg-white rounded-2xl border border-[#E4E4E7] p-5 md:p-6 flex flex-col justify-between h-full">
                 <div className="space-y-2">
                   <Skeleton className="h-6 w-40" />
@@ -292,10 +337,11 @@ export function ResearchOverviewView() {
                 </div>
                 <div className="h-5 rounded-md bg-zinc-100 overflow-hidden p-0.5">
                   <div
-                    className={`h-full rounded-sm flex items-center justify-end pr-2 ${settings?.niche
-                      ? "w-4/5 bg-hatch-orange"
-                      : "w-1/4 bg-zinc-300"
-                      }`}
+                    className={`h-full rounded-sm flex items-center justify-end pr-2 ${
+                      settings?.niche
+                        ? "w-4/5 bg-hatch-orange"
+                        : "w-1/4 bg-zinc-300"
+                    }`}
                   >
                     <span className="text-[10px] font-semibold text-white font-mono">
                       {settings?.niche ? "Saved" : "Default"}
@@ -307,20 +353,23 @@ export function ResearchOverviewView() {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-medium text-[#0D0D0F]">
-                    Batch Target
+                    Latest Batch
                   </span>
                   <span className="text-zinc-600 font-mono tabular-nums">
-                    {totalIdeas} / 10 ideas
+                    {latestReport?.ideas?.length ?? 0} / 10 ideas
                   </span>
                 </div>
                 <div className="h-5 rounded-md bg-zinc-100 overflow-hidden p-0.5">
                   <div
-                    style={{ width: `${Math.min(100, totalIdeas * 10)}%` }}
+                    style={{
+                      width: `${Math.min(100, (latestReport?.ideas?.length ?? 0) * 10)}%`,
+                    }}
                     className="h-full rounded-sm bg-hatch-dark flex items-center justify-end pr-2"
                   >
-                    {totalIdeas > 0 && (
+                    {(latestReport?.ideas?.length ?? 0) > 0 && (
                       <span className="text-[10px] font-semibold text-white font-mono">
-                        {Math.min(100, totalIdeas * 10)}%
+                        {Math.min(100, (latestReport?.ideas?.length ?? 0) * 10)}
+                        %
                       </span>
                     )}
                   </div>
@@ -346,13 +395,13 @@ export function ResearchOverviewView() {
           <div className="lg:col-span-8 bg-white rounded-2xl border border-[#E4E4E7] p-5 md:p-6 space-y-4">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-sm font-semibold text-[#0D0D0F]">
-                Latest content ideas
+                Recent content ideas
               </h2>
               <div className="flex items-center gap-3">
                 <span className="text-xs text-zinc-600 font-mono tabular-nums">
                   {filteredIdeas.length} items
                 </span>
-                {ideas.length > 0 && (
+                {scopedIdeas.length > 0 && (
                   <Link
                     href="/ideas"
                     className="text-xs font-semibold text-[#0D0D0F] hover:text-[#F05223] transition-colors"
@@ -363,7 +412,7 @@ export function ResearchOverviewView() {
               </div>
             </div>
 
-            {reportPending ? (
+            {isLoading ? (
               <div className="divide-y divide-zinc-100">
                 {[0, 1, 2, 3, 4].map((i) => (
                   <div
@@ -381,12 +430,12 @@ export function ResearchOverviewView() {
                   </div>
                 ))}
               </div>
-            ) : reportError && !isNoReportYet ? (
+            ) : latestError && !isNoReportYet ? (
               <ErrorState
                 title="Could not load latest report"
                 message={
-                  reportError instanceof Error
-                    ? reportError.message
+                  latestError instanceof Error
+                    ? latestError.message
                     : "Unexpected error loading report."
                 }
                 onRetry={() => void refetchLatest()}
@@ -394,19 +443,19 @@ export function ResearchOverviewView() {
             ) : filteredIdeas.length === 0 ? (
               <EmptyState
                 title={
-                  ideas.length === 0
-                    ? "No research reports yet"
+                  scopedIdeas.length === 0
+                    ? "No research ideas in this period"
                     : "No ideas match your filter"
                 }
                 description={
-                  ideas.length === 0
-                    ? "Run your first AI research synthesis to generate 10 grounded content ideas."
-                    : "Try clearing the search query or switching to All categories."
+                  scopedIdeas.length === 0
+                    ? "Run a research synthesis or switch to All time to view older ideas."
+                    : "Try clearing the search query or switching to All time."
                 }
                 action={
-                  ideas.length === 0 ? (
+                  scopedIdeas.length === 0 ? (
                     <Button type="button" onClick={() => setTriggerOpen(true)}>
-                      Run first research
+                      Run research
                     </Button>
                   ) : (
                     <Button
@@ -415,6 +464,7 @@ export function ResearchOverviewView() {
                       onClick={() => {
                         setSearchQuery("");
                         setSelectedCategory("All");
+                        setTimeRange("all");
                       }}
                     >
                       Reset filters
@@ -435,10 +485,11 @@ export function ResearchOverviewView() {
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
                         <div
-                          className={`h-9 w-9 rounded-full flex items-center justify-center shrink-0 ${isHot
-                            ? "bg-[#F05223] text-white"
-                            : "bg-[#0D0D0F] text-white"
-                            }`}
+                          className={`h-9 w-9 rounded-full flex items-center justify-center shrink-0 ${
+                            isHot
+                              ? "bg-[#F05223] text-white"
+                              : "bg-[#0D0D0F] text-white"
+                          }`}
                         >
                           {isHot ? (
                             <Flame className="h-4 w-4" aria-hidden="true" />
@@ -459,10 +510,11 @@ export function ResearchOverviewView() {
 
                       <div className="flex items-center gap-2.5 shrink-0">
                         <span
-                          className={`hidden sm:inline-flex px-2.5 py-1 rounded-lg text-[11px] font-medium border ${isHot
-                            ? "border-[#F05223]/30 bg-[#F05223]/10 text-[#C2410C]"
-                            : "border-[#E4E4E7] bg-[#F4F4F5] text-zinc-700"
-                            }`}
+                          className={`hidden sm:inline-flex px-2.5 py-1 rounded-lg text-[11px] font-medium border ${
+                            isHot
+                              ? "border-[#F05223]/30 bg-[#F05223]/10 text-[#C2410C]"
+                              : "border-[#E4E4E7] bg-[#F4F4F5] text-zinc-700"
+                          }`}
                         >
                           {idea.category}
                         </span>
@@ -479,7 +531,7 @@ export function ResearchOverviewView() {
           </div>
 
           <div className="lg:col-span-4">
-            {reportPending ? (
+            {isLoading ? (
               <div className="bg-white rounded-2xl border border-[#E4E4E7] p-5 md:p-6 flex flex-col justify-between h-full space-y-6">
                 <div className="space-y-1.5">
                   <Skeleton className="h-4 w-28" />
