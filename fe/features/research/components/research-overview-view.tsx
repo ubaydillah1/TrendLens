@@ -15,6 +15,10 @@ import { useMemo, useState } from "react";
 import { useDashboardSearch } from "@/components/common/app-shell";
 import { EmptyState, ErrorState } from "@/components/common/state-blocks";
 import { Button } from "@/components/ui/button";
+import {
+  FilterDropdown,
+  type FilterDropdownOption,
+} from "@/components/ui/filter-dropdown";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSettings } from "@/features/settings";
 import { ApiError } from "@/lib/api";
@@ -98,9 +102,16 @@ export function ResearchOverviewView() {
       : 0;
   const otherShare = totalIdeas > 0 ? Math.max(0, 100 - hotTakeShare - utilityShare) : 0;
 
-  const formattedDate = latestReport?.date
-    ? latestReport.date.slice(0, 10)
-    : "No report yet";
+  const formattedDate = latestReport?.created_at
+    ? `${latestReport.created_at.slice(0, 16).replace("T", " ")} UTC`
+    : latestReport?.date
+      ? latestReport.date.slice(0, 10)
+      : "No report yet";
+
+  const categoryOptions: FilterDropdownOption[] = [
+    { value: "All", label: "All categories" },
+    ...CONTENT_CATEGORIES.map((c) => ({ value: c, label: c })),
+  ];
 
   return (
     <>
@@ -110,22 +121,12 @@ export function ResearchOverviewView() {
             Research overview
           </h1>
           <div className="flex items-center gap-2 flex-wrap">
-            <label htmlFor="overview-category-filter" className="sr-only">
-              Filter by category
-            </label>
-            <select
-              id="overview-category-filter"
+            <FilterDropdown
+              ariaLabel="Filter by category"
               value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="h-10 px-3.5 rounded-lg bg-white border border-[#E4E4E7] text-xs font-medium text-[#0D0D0F] focus:border-[#0D0D0F] outline-none"
-            >
-              <option value="All">All categories</option>
-              {CONTENT_CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
+              options={categoryOptions}
+              onChange={setSelectedCategory}
+            />
             <div className="h-10 px-3.5 rounded-lg bg-white border border-[#E4E4E7] text-xs font-mono font-medium text-zinc-700 flex items-center">
               {formattedDate}
             </div>

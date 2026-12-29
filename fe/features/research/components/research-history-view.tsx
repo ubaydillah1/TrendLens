@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useReportById, useReportHistory } from "../queries/use-research";
 import type { ContentIdea } from "../types/research.types";
 import { IdeaDetailDrawer } from "./idea-detail-drawer";
+import { SourceNewsPanel } from "./source-news-panel";
 
 const PAGE_SIZE = 10;
 
@@ -215,6 +216,10 @@ export function ResearchHistoryView() {
                         />
                       </button>
                     ))}
+                  </div>
+
+                  <div className="pt-2">
+                    <SourceNewsPanel sources={reportDetail.raw_news} />
                   </div>
                 </>
               )}

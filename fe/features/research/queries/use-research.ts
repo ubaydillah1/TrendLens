@@ -16,6 +16,8 @@ export const researchKeys = {
   history: (limit: number, offset: number) =>
     [...researchKeys.all, "history", limit, offset] as const,
   detail: (id: string) => [...researchKeys.all, "detail", id] as const,
+  ideas: (limit: number, offset: number) =>
+    [...researchKeys.all, "ideas", limit, offset] as const,
 };
 
 export function useLatestReport(enabled = true) {
@@ -52,6 +54,16 @@ export function useReportById(id: string) {
     queryFn: () => researchApi.getReportById(id),
     enabled: Boolean(id),
     staleTime: 60 * 1000,
+  });
+}
+
+export function useAllIdeas(limit = 50, offset = 0, enabled = true) {
+  return useQuery({
+    queryKey: researchKeys.ideas(limit, offset),
+    queryFn: () => researchApi.getAllIdeas(limit, offset),
+    enabled,
+    staleTime: 60 * 1000,
+    placeholderData: keepPreviousData,
   });
 }
 

@@ -14,18 +14,29 @@ import { useMemo, useState } from "react";
 import { useDashboardSearch } from "@/components/common/app-shell";
 import { EmptyState, ErrorState } from "@/components/common/state-blocks";
 import { Button } from "@/components/ui/button";
+import {
+  FilterDropdown,
+  type FilterDropdownOption,
+} from "@/components/ui/filter-dropdown";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api";
 import {
+  useAllIdeas,
   useLatestReport,
   useReportById,
   useReportHistory,
 } from "../queries/use-research";
 import { CONTENT_CATEGORIES } from "../types/research.types";
 import { IdeaDetailDrawer } from "./idea-detail-drawer";
+import { SourceNewsPanel } from "./source-news-panel";
 
 const FILTER_OPTIONS = ["All", ...CONTENT_CATEGORIES] as const;
 const PAGE_SIZE = 6;
+
+function formatReportTimestamp(iso?: string): string {
+  if (!iso) return "Unknown date";
+  return `${iso.slice(0, 16).replace("T", " ")} UTC`;
+}
 
 export function ContentIdeasView() {
   const searchParams = useSearchParams();
@@ -33,20 +44,42 @@ export function ContentIdeasView() {
   const showFreshBanner =
     searchParams.get("fresh") === "1" && !freshDismissed;
 
-  const [selectedBatchId, setSelectedBatchId] = useState<string>("latest");
   const { data: history } = useReportHistory(25, 0);
+  const [selectedBatchId, setSelectedBatchId] = useState<string>("");
 
-  const latestQuery = useLatestReport(selectedBatchId === "latest");
+  const effectiveBatchId = selectedBatchId || history?.[0]?.id || "latest";
+  const isAllMode = effectiveBatchId === "all";
+  const isLatestMode = effectiveBatchId === "latest";
+
+  const latestQuery = useLatestReport(isLatestMode);
   const specificQuery = useReportById(
-    selectedBatchId !== "latest" ? selectedBatchId : "",
+    !isAllMode && !isLatestMode ? effectiveBatchId : "",
   );
+  const allIdeasQuery = useAllIdeas(100, 0, isAllMode);
 
-  const activeQuery =
-    selectedBatchId === "latest" ? latestQuery : specificQuery;
-  const report = activeQuery.data;
-  const isPending = activeQuery.isPending;
-  const error = activeQuery.error;
-  const refetch = activeQuery.refetch;
+  const report = isAllMode
+    ? undefined
+    : isLatestMode
+      ? latestQuery.data
+      : specificQuery.data;
+
+  const isPending = isAllMode
+    ? allIdeasQuery.isPending
+    : isLatestMode
+      ? latestQuery.isPending
+      : specificQuery.isPending;
+
+  const error = isAllMode
+    ? allIdeasQuery.error
+    : isLatestMode
+      ? latestQuery.error
+      : specificQuery.error;
+
+  const refetch = isAllMode
+    ? allIdeasQuery.refetch
+    : isLatestMode
+      ? latestQuery.refetch
+      : specificQuery.refetch;
 
   const { searchQuery } = useDashboardSearch();
   const [category, setCategory] = useState<string>("All");
@@ -61,9 +94,35 @@ export function ContentIdeasView() {
 
   const isNoReportYet = error instanceof ApiError && error.status === 404;
 
+  const sourceIdeas = useMemo(() => {
+    if (isAllMode) return allIdeasQuery.data?.ideas ?? [];
+    return report?.ideas ?? [];
+  }, [isAllMode, allIdeasQuery.data, report]);
+
+  const batchOptions = useMemo<FilterDropdownOption[]>(() => {
+    const opts: FilterDropdownOption[] = [
+      {
+        value: "all",
+        label: "All ideas",
+        subtitle: "Combined library across every run",
+      },
+    ];
+    if (history && history.length > 0) {
+      history.forEach((item, idx) => {
+        opts.push({
+          value: item.id,
+          label: formatReportTimestamp(item.created_at || item.date),
+          subtitle: item.target_niche || "AI & Software Engineering",
+          badge: idx === 0 ? "Latest" : undefined,
+        });
+      });
+    }
+    return opts;
+  }, [history]);
+
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return (report?.ideas ?? []).filter((idea) => {
+    return sourceIdeas.filter((idea) => {
       const catOk = category === "All" || idea.category === category;
       const qOk =
         !q ||
@@ -73,7 +132,7 @@ export function ContentIdeasView() {
         idea.viral_hooks.some((h) => h.toLowerCase().includes(q));
       return catOk && qOk;
     });
-  }, [report, category, searchQuery]);
+  }, [sourceIdeas, category, searchQuery]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -131,35 +190,25 @@ export function ContentIdeasView() {
               Content ideas
             </h1>
             <p className="text-xs text-zinc-600 mt-1">
-              {report?.target_niche || "Latest synthesized batch"} (
-              <span className="font-mono tabular-nums">{filtered.length}</span>{" "}
+              {isAllMode
+                ? "All generated ideas across runs"
+                : report?.target_niche || "Latest synthesized batch"}{" "}
+              (<span className="font-mono tabular-nums">{filtered.length}</span>{" "}
               ideas)
             </p>
           </div>
 
           {history && history.length > 0 && (
-            <div className="flex items-center gap-2">
-              <label htmlFor="ideas-batch-selector" className="sr-only">
-                Select report batch
-              </label>
-              <select
-                id="ideas-batch-selector"
-                value={selectedBatchId}
-                onChange={(e) => {
-                  setSelectedBatchId(e.target.value);
-                  setPage(1);
-                  setSelectedIdeaId(null);
-                }}
-                className="h-10 px-3.5 rounded-lg bg-white border border-[#E4E4E7] text-xs font-medium text-[#0D0D0F] focus:border-[#0D0D0F] outline-none max-w-xs"
-              >
-                <option value="latest">Latest report</option>
-                {history.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.date.slice(0, 10)} · {item.target_niche}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <FilterDropdown
+              ariaLabel="Filter ideas by batch"
+              value={effectiveBatchId}
+              options={batchOptions}
+              onChange={(nextVal) => {
+                setSelectedBatchId(nextVal);
+                setPage(1);
+                setSelectedIdeaId(null);
+              }}
+            />
           )}
         </div>
 
@@ -265,9 +314,15 @@ export function ContentIdeasView() {
                               }`}
                           >
                             {isHot ? (
-                              <Flame className="h-3 w-3 shrink-0" aria-hidden="true" />
+                              <Flame
+                                className="h-3 w-3 shrink-0"
+                                aria-hidden="true"
+                              />
                             ) : (
-                              <Layers className="h-3 w-3 shrink-0" aria-hidden="true" />
+                              <Layers
+                                className="h-3 w-3 shrink-0"
+                                aria-hidden="true"
+                              />
                             )}
                             <span className="truncate">{idea.category}</span>
                           </span>
@@ -366,6 +421,8 @@ export function ContentIdeasView() {
                 </div>
               </div>
             )}
+
+            {!isAllMode && <SourceNewsPanel sources={report?.raw_news} />}
           </>
         )}
       </div>

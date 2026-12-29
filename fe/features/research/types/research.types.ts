@@ -23,12 +23,22 @@ export interface ContentIdea {
   created_at: string;
 }
 
+export interface SourceNewsItem {
+  source: string;
+  topic: string;
+  article_url: string;
+  discussion_url: string;
+  engagement_score: number;
+  comments_count: number;
+}
+
 export interface ResearchReport {
   id: string;
   user_id: string;
   date: string;
   target_niche: string;
   user_positioning: string;
+  raw_news?: SourceNewsItem[];
   created_at: string;
   updated_at: string;
   ideas: ContentIdea[];
@@ -38,4 +48,11 @@ export interface ResearchTriggerRequest {
   niche?: string;
   user_positioning?: string;
   language?: "id" | "en";
+}
+
+export interface AllIdeasResponse {
+  ideas: ContentIdea[];
+  total: number;
+  limit: number;
+  offset: number;
 }

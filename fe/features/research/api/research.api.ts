@@ -1,5 +1,6 @@
 import { apiFetch } from "@/lib/api";
 import type {
+  AllIdeasResponse,
   ResearchReport,
   ResearchTriggerRequest,
 } from "../types/research.types";
@@ -11,6 +12,10 @@ export const researchApi = {
       `/research/history?limit=${limit}&offset=${offset}`,
     ),
   getReportById: (id: string) => apiFetch<ResearchReport>(`/research/${id}`),
+  getAllIdeas: (limit = 50, offset = 0) =>
+    apiFetch<AllIdeasResponse>(
+      `/research/ideas?limit=${limit}&offset=${offset}`,
+    ),
   triggerResearch: (payload: ResearchTriggerRequest = {}) =>
     apiFetch<ResearchReport>("/research/trigger", {
       method: "POST",
