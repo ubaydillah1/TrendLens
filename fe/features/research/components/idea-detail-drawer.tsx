@@ -13,13 +13,11 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { ContentIdea, SourceNewsItem } from "../types/research.types";
-import { SourceNewsPanel } from "./source-news-panel";
+import type { ContentIdea } from "../types/research.types";
 
 interface IdeaDetailDrawerProps {
   idea: ContentIdea | null;
   onClose: () => void;
-  rawNews?: SourceNewsItem[];
   currentIndex?: number;
   totalCount?: number;
   onPrev?: () => void;
@@ -29,7 +27,6 @@ interface IdeaDetailDrawerProps {
 export function IdeaDetailDrawer({
   idea,
   onClose,
-  rawNews,
   currentIndex,
   totalCount,
   onPrev,
@@ -359,10 +356,6 @@ export function IdeaDetailDrawer({
             )}
           </div>
         </div>
-
-        {rawNews && rawNews.length > 0 && (
-          <SourceNewsPanel sources={rawNews} />
-        )}
       </div>
     </div>
   );

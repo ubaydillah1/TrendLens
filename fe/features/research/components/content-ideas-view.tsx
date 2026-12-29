@@ -28,7 +28,6 @@ import {
 } from "../queries/use-research";
 import { CONTENT_CATEGORIES } from "../types/research.types";
 import { IdeaDetailDrawer } from "./idea-detail-drawer";
-import { SourceNewsPanel } from "./source-news-panel";
 
 const FILTER_OPTIONS = ["All", ...CONTENT_CATEGORIES] as const;
 const PAGE_SIZE = 6;
@@ -421,8 +420,6 @@ export function ContentIdeasView() {
                 </div>
               </div>
             )}
-
-            {!isAllMode && <SourceNewsPanel sources={report?.raw_news} />}
           </>
         )}
       </div>
@@ -430,7 +427,6 @@ export function ContentIdeasView() {
       <IdeaDetailDrawer
         idea={selectedIdea}
         onClose={() => setSelectedIdeaId(null)}
-        rawNews={report?.raw_news}
         currentIndex={selectedIndex >= 0 ? selectedIndex : undefined}
         totalCount={filtered.length}
         onPrev={
