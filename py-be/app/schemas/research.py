@@ -46,6 +46,15 @@ class SearchQueries(BaseModel):
     )
 
 
+class SourceNewsItem(BaseModel):
+    source: str = Field(default="")
+    topic: str = Field(default="")
+    article_url: str = Field(default="")
+    discussion_url: str = Field(default="")
+    engagement_score: int = Field(default=0)
+    comments_count: int = Field(default=0)
+
+
 class DailyResearchReport(BaseModel):
     date: str = Field(description="ISO Date of generation")
     target_niche: str = Field(
@@ -56,6 +65,10 @@ class DailyResearchReport(BaseModel):
     )
     ideas: list[ContentIdea] = Field(
         description="Strictly 10 distinct, non-repetitive content ideas from 10 different technical topics"
+    )
+    raw_news: list[SourceNewsItem] = Field(
+        default_factory=list,
+        description="All fetched technical news stories that the AI read during synthesis",
     )
 
 

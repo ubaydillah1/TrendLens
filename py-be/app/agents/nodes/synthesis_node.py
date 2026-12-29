@@ -8,7 +8,7 @@ from langchain_openai import ChatOpenAI
 
 from app.agents.states.research_state import ResearchAgentState
 from app.core.config import settings
-from app.schemas.research import DailyResearchReport
+from app.schemas.research import DailyResearchReport, SourceNewsItem
 
 INDONESIAN_LANGUAGE_INSTRUCTIONS = """Language & Localization Standards (Indonesian):
 - The content (topic_title, viral_hooks, visual_hook_direction, content_outline, engagement_cta, why_it_works) MUST be written in natural, conversational, modern Indonesian (Bahasa Indonesia yang santai, lugas, dan persuasif untuk kreator tech).
@@ -112,8 +112,22 @@ def synthesis_node(state: ResearchAgentState) -> dict[str, Any]:
         }
     )
 
-    # Ensure UTC timestamp is always populated if omitted by the model
-    if not report.date:
-        report.date = datetime.now(UTC).isoformat()
+    # Attach the exact raw news stories fetched for full transparency
+    raw_news_items = state.get("tech_news_raw") or []
+    report.raw_news = [
+        SourceNewsItem(
+            source=str(item.get("source", "")),
+            topic=str(item.get("topic", "")),
+            article_url=str(item.get("article_url", "")),
+            discussion_url=str(item.get("discussion_url", "")),
+            engagement_score=int(item.get("engagement_score") or 0),
+            comments_count=int(item.get("comments_count") or 0),
+        )
+        for item in raw_news_items
+        if item.get("topic")
+    ]
+
+    # Always use the real UTC timestamp so the model never hallucinates past dates
+    report.date = datetime.now(UTC).isoformat()
 
     return {"final_report": report.model_dump()}
