@@ -61,20 +61,27 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { data: user, isPending: mePending, error: meError, refetch } = useMe();
-  const { data: settings } = useSettings(Boolean(user));
+  const isAdmin = user?.role === "admin";
+  const { data: settings } = useSettings(Boolean(user) && !isAdmin);
   const logout = useLogout();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [triggerOpen, setTriggerOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const showSearch = pathname === "/" || pathname === "/ideas";
+  const showSearch = !isAdmin && (pathname === "/" || pathname === "/ideas");
 
   useEffect(() => {
     if (meError instanceof ApiError && meError.status === 401) {
       router.replace("/login");
     }
   }, [meError, router]);
+
+  useEffect(() => {
+    if (isAdmin && !pathname.startsWith("/admin")) {
+      router.replace("/admin");
+    }
+  }, [isAdmin, pathname, router]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -116,16 +123,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       .slice(0, 2)
       .toUpperCase() || "TL";
 
-  const navItems =
-    user?.role === "admin"
-      ? [ADMIN_NAV_ITEM, ...USER_NAV_ITEMS]
-      : USER_NAV_ITEMS;
+  const navItems = isAdmin ? [ADMIN_NAV_ITEM] : USER_NAV_ITEMS;
 
   const sidebarContent = (
     <div className="flex flex-col justify-between h-full">
       <div className="space-y-7">
         <Link
-          href="/"
+          href={isAdmin ? "/admin" : "/"}
           onClick={() => setMobileMenuOpen(false)}
           className="flex items-center gap-2.5 px-2"
         >
@@ -186,7 +190,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
       </div>
 
-      {!pathname.startsWith("/admin") && (
+      {!isAdmin && !pathname.startsWith("/admin") && (
         <div className="rounded-2xl bg-[#0D0D0F] dark:bg-zinc-900 dark:border dark:border-border text-white p-4 space-y-3.5">
           <div className="h-9 w-9 rounded-lg bg-[#F05223] flex items-center justify-center">
             <Flame className="h-4 w-4 text-white" aria-hidden="true" />
@@ -285,13 +289,15 @@ export function AppShell({ children }: { children: ReactNode }) {
 
             <div className="flex items-center gap-2.5 shrink-0">
               <ThemeToggle />
-              <Link
-                href="/settings"
-                aria-label="Positioning settings"
-                className="h-10 w-10 rounded-lg border border-border bg-card flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors"
-              >
-                <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-              </Link>
+              {!isAdmin && (
+                <Link
+                  href="/settings"
+                  aria-label="Positioning settings"
+                  className="h-10 w-10 rounded-lg border border-border bg-card flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors"
+                >
+                  <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              )}
 
               {mePending ? (
                 <Skeleton className="hidden sm:block h-10 w-32 rounded-lg" />

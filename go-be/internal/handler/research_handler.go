@@ -193,3 +193,22 @@ func (h *ResearchHandler) GetAllIdeas(c *gin.Context) {
 
 	c.JSON(http.StatusOK, resp)
 }
+
+// GetAdminUsage godoc
+// @Summary      Get aggregated LLM token usage across all users (Admin only)
+// @Tags         Admin
+// @Produce      json
+// @Security     CookieAuth
+// @Success      200  {object}  dto.AdminUsageSummaryResponse
+// @Failure      401  {object}  map[string]string
+// @Failure      403  {object}  map[string]string
+// @Router       /admin/usage [get]
+func (h *ResearchHandler) GetAdminUsage(c *gin.Context) {
+	summary, err := h.researchService.GetAdminUsageSummary(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to fetch token usage"})
+		return
+	}
+
+	c.JSON(http.StatusOK, summary)
+}

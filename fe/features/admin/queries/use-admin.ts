@@ -8,12 +8,31 @@ import type { CreateUserRequest } from "../types/admin.types";
 export const adminKeys = {
   all: ["admin"] as const,
   users: () => [...adminKeys.all, "users"] as const,
+  usage: () => [...adminKeys.all, "usage"] as const,
 };
 
 export function useAdminUsers(enabled = true) {
   return useQuery({
     queryKey: adminKeys.users(),
     queryFn: adminApi.listUsers,
+    enabled,
+    staleTime: 60 * 1000,
+    retry: (failureCount, err) => {
+      if (
+        err instanceof ApiError &&
+        (err.status === 401 || err.status === 403)
+      ) {
+        return false;
+      }
+      return failureCount < 1;
+    },
+  });
+}
+
+export function useAdminUsage(enabled = true) {
+  return useQuery({
+    queryKey: adminKeys.usage(),
+    queryFn: adminApi.getUsage,
     enabled,
     staleTime: 60 * 1000,
     retry: (failureCount, err) => {

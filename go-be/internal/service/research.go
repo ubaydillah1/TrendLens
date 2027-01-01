@@ -21,6 +21,7 @@ type ResearchService interface {
 	GetReportHistory(ctx context.Context, userID uuid.UUID, limit, offset int) ([]model.ResearchReport, error)
 	GetReportByID(ctx context.Context, userID, reportID uuid.UUID) (*model.ResearchReport, error)
 	GetAllIdeas(ctx context.Context, userID uuid.UUID, limit, offset int) (*dto.AllIdeasResponse, error)
+	GetAdminUsageSummary(ctx context.Context) (*dto.AdminUsageSummaryResponse, error)
 }
 
 type researchService struct {
@@ -122,12 +123,16 @@ func (s *researchService) TriggerResearch(ctx context.Context, userID uuid.UUID,
 	}
 
 	report := &model.ResearchReport{
-		UserID:          userID,
-		Date:            reportDate,
-		TargetNiche:     aiResp.TargetNiche,
-		UserPositioning: aiResp.UserPositioning,
-		RawNews:         datatypes.JSONSlice[model.SourceNewsItem](rawNews),
-		Ideas:           ideas,
+		UserID:           userID,
+		Date:             reportDate,
+		TargetNiche:      aiResp.TargetNiche,
+		UserPositioning:  aiResp.UserPositioning,
+		RawNews:          datatypes.JSONSlice[model.SourceNewsItem](rawNews),
+		PromptTokens:     aiResp.TokenUsage.PromptTokens,
+		CompletionTokens: aiResp.TokenUsage.CompletionTokens,
+		TotalTokens:      aiResp.TokenUsage.TotalTokens,
+		EstimatedCostUSD: aiResp.TokenUsage.EstimatedCostUSD,
+		Ideas:            ideas,
 	}
 
 	if err := s.researchRepo.CreateReport(ctx, report); err != nil {
@@ -188,4 +193,28 @@ func (s *researchService) GetAllIdeas(ctx context.Context, userID uuid.UUID, lim
 		Limit:  limit,
 		Offset: offset,
 	}, nil
+}
+
+func (s *researchService) GetAdminUsageSummary(ctx context.Context) (*dto.AdminUsageSummaryResponse, error) {
+	byUser, err := s.researchRepo.GetTokenUsageSummary(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("failed to aggregate token usage: %w", err)
+	}
+
+	summary := &dto.AdminUsageSummaryResponse{
+		ByUser: byUser,
+	}
+	if summary.ByUser == nil {
+		summary.ByUser = []dto.UserTokenUsage{}
+	}
+
+	for _, u := range byUser {
+		summary.TotalRuns += u.RunsCount
+		summary.TotalPromptTokens += u.PromptTokens
+		summary.TotalCompletionTokens += u.CompletionTokens
+		summary.TotalTokens += u.TotalTokens
+		summary.TotalEstimatedCostUSD += u.EstimatedCostUSD
+	}
+
+	return summary, nil
 }

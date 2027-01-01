@@ -23,12 +23,20 @@ type PythonSourceNewsItem struct {
 	CommentsCount   int    `json:"comments_count"`
 }
 
+type PythonTokenUsage struct {
+	PromptTokens     int     `json:"prompt_tokens"`
+	CompletionTokens int     `json:"completion_tokens"`
+	TotalTokens      int     `json:"total_tokens"`
+	EstimatedCostUSD float64 `json:"estimated_cost_usd"`
+}
+
 type PythonReportData struct {
 	Date            string                 `json:"date"`
 	TargetNiche     string                 `json:"target_niche"`
 	UserPositioning string                 `json:"user_positioning"`
 	Ideas           []PythonContentIdea    `json:"ideas"`
 	RawNews         []PythonSourceNewsItem `json:"raw_news"`
+	TokenUsage      PythonTokenUsage       `json:"token_usage"`
 }
 
 type PythonContentIdea struct {
@@ -57,4 +65,22 @@ type AllIdeasResponse struct {
 	Total  int64               `json:"total"`
 	Limit  int                 `json:"limit"`
 	Offset int                 `json:"offset"`
+}
+
+type UserTokenUsage struct {
+	UserID           string  `json:"user_id"`
+	RunsCount        int64   `json:"runs_count"`
+	PromptTokens     int64   `json:"prompt_tokens"`
+	CompletionTokens int64   `json:"completion_tokens"`
+	TotalTokens      int64   `json:"total_tokens"`
+	EstimatedCostUSD float64 `json:"estimated_cost_usd"`
+}
+
+type AdminUsageSummaryResponse struct {
+	TotalRuns             int64            `json:"total_runs"`
+	TotalPromptTokens     int64            `json:"total_prompt_tokens"`
+	TotalCompletionTokens int64            `json:"total_completion_tokens"`
+	TotalTokens           int64            `json:"total_tokens"`
+	TotalEstimatedCostUSD float64          `json:"total_estimated_cost_usd"`
+	ByUser                []UserTokenUsage `json:"by_user"`
 }

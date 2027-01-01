@@ -22,6 +22,7 @@ type mockResearchRepo struct {
 	getByUserIDFn       func(ctx context.Context, userID uuid.UUID, limit, offset int) ([]model.ResearchReport, error)
 	getByIDFn           func(ctx context.Context, id uuid.UUID) (*model.ResearchReport, error)
 	getAllIdeasFn       func(ctx context.Context, userID uuid.UUID, limit, offset int) ([]model.ContentIdea, int64, error)
+	getTokenUsageFn     func(ctx context.Context) ([]dto.UserTokenUsage, error)
 }
 
 func (m *mockResearchRepo) CreateReport(ctx context.Context, report *model.ResearchReport) error {
@@ -57,6 +58,13 @@ func (m *mockResearchRepo) GetAllIdeasByUserID(ctx context.Context, userID uuid.
 		return m.getAllIdeasFn(ctx, userID, limit, offset)
 	}
 	return nil, 0, nil
+}
+
+func (m *mockResearchRepo) GetTokenUsageSummary(ctx context.Context) ([]dto.UserTokenUsage, error) {
+	if m.getTokenUsageFn != nil {
+		return m.getTokenUsageFn(ctx)
+	}
+	return nil, nil
 }
 
 func TestResearchService_TriggerResearch(t *testing.T) {
@@ -239,6 +247,25 @@ func TestResearchService_Queries(t *testing.T) {
 		_, _ = svc.GetAllIdeas(ctx, uid, 500, 10)
 		if gotLimit != 100 || gotOffset != 10 {
 			t.Fatalf("got (%d, %d), want (100, 10)", gotLimit, gotOffset)
+		}
+	})
+
+	t.Run("get admin usage summary aggregates totals", func(t *testing.T) {
+		resRepo := &mockResearchRepo{
+			getTokenUsageFn: func(ctx context.Context) ([]dto.UserTokenUsage, error) {
+				return []dto.UserTokenUsage{
+					{UserID: uid.String(), RunsCount: 2, PromptTokens: 1000, CompletionTokens: 500, TotalTokens: 1500, EstimatedCostUSD: 0.00045},
+					{UserID: uuid.NewString(), RunsCount: 1, PromptTokens: 2000, CompletionTokens: 1000, TotalTokens: 3000, EstimatedCostUSD: 0.0009},
+				}, nil
+			},
+		}
+		svc := NewResearchService(resRepo, &mockUserRepo{}, nil)
+		summary, err := svc.GetAdminUsageSummary(ctx)
+		if err != nil {
+			t.Fatalf("unexpected err: %v", err)
+		}
+		if summary.TotalRuns != 3 || summary.TotalTokens != 4500 {
+			t.Fatalf("unexpected summary: %+v", summary)
 		}
 	})
 }

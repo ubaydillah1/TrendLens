@@ -21,8 +21,9 @@ type mockResearchService struct {
 	triggerFn     func(ctx context.Context, userID uuid.UUID, req dto.ResearchTriggerRequest) (*model.ResearchReport, error)
 	getLatestFn   func(ctx context.Context, userID uuid.UUID) (*model.ResearchReport, error)
 	getHistoryFn  func(ctx context.Context, userID uuid.UUID, limit, offset int) ([]model.ResearchReport, error)
-	getByIDFn     func(ctx context.Context, userID, reportID uuid.UUID) (*model.ResearchReport, error)
-	getAllIdeasFn func(ctx context.Context, userID uuid.UUID, limit, offset int) (*dto.AllIdeasResponse, error)
+	getByIDFn       func(ctx context.Context, userID, reportID uuid.UUID) (*model.ResearchReport, error)
+	getAllIdeasFn   func(ctx context.Context, userID uuid.UUID, limit, offset int) (*dto.AllIdeasResponse, error)
+	getAdminUsageFn func(ctx context.Context) (*dto.AdminUsageSummaryResponse, error)
 }
 
 func (m *mockResearchService) TriggerResearch(ctx context.Context, userID uuid.UUID, req dto.ResearchTriggerRequest) (*model.ResearchReport, error) {
@@ -42,6 +43,12 @@ func (m *mockResearchService) GetAllIdeas(ctx context.Context, userID uuid.UUID,
 		return m.getAllIdeasFn(ctx, userID, limit, offset)
 	}
 	return &dto.AllIdeasResponse{}, nil
+}
+func (m *mockResearchService) GetAdminUsageSummary(ctx context.Context) (*dto.AdminUsageSummaryResponse, error) {
+	if m.getAdminUsageFn != nil {
+		return m.getAdminUsageFn(ctx)
+	}
+	return &dto.AdminUsageSummaryResponse{ByUser: []dto.UserTokenUsage{}}, nil
 }
 
 func TestResearchHandler_Unauthorized(t *testing.T) {
@@ -236,6 +243,21 @@ func TestResearchHandler_Queries(t *testing.T) {
 		r.ServeHTTP(wOK, httptest.NewRequest(http.MethodGet, "/ideas?limit=20&offset=0", nil))
 		if wOK.Code != http.StatusOK {
 			t.Fatalf("got %d, want 200", wOK.Code)
+		}
+	})
+
+	t.Run("get admin usage", func(t *testing.T) {
+		h := NewResearchHandler(&mockResearchService{
+			getAdminUsageFn: func(ctx context.Context) (*dto.AdminUsageSummaryResponse, error) {
+				return &dto.AdminUsageSummaryResponse{TotalRuns: 2, TotalTokens: 1200, ByUser: []dto.UserTokenUsage{}}, nil
+			},
+		})
+		r := gin.New()
+		r.GET("/admin/usage", h.GetAdminUsage)
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/admin/usage", nil))
+		if w.Code != http.StatusOK {
+			t.Fatalf("got %d, want 200", w.Code)
 		}
 	})
 }

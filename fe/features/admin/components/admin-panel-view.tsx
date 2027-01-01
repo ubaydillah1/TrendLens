@@ -1,8 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { Check, Loader2, ShieldAlert, UserPlus } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import {
+  Activity,
+  Check,
+  Coins,
+  Cpu,
+  Loader2,
+  ShieldAlert,
+  UserPlus,
+} from "lucide-react";
+import { useMemo, useState, type FormEvent } from "react";
 import { EmptyState, ErrorState } from "@/components/common/state-blocks";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +18,27 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMe } from "@/features/auth";
 import { ApiError } from "@/lib/api";
-import { useAdminUsers, useCreateUser } from "../queries/use-admin";
+import { useAdminUsage, useAdminUsers, useCreateUser } from "../queries/use-admin";
+import type { UserTokenUsage } from "../types/admin.types";
+
+const DEFAULT_USD_TO_IDR = 16200;
+
+function formatNumber(val: number): string {
+  return val.toLocaleString("en-US");
+}
+
+function formatUsd(val: number): string {
+  if (val === 0) return "$0.00";
+  if (val < 0.01) return `$${val.toFixed(5)}`;
+  return `$${val.toFixed(4)}`;
+}
+
+function formatIdr(usd: number, rate: number): string {
+  const idr = usd * rate;
+  if (idr === 0) return "Rp 0";
+  if (idr < 1) return `Rp ${idr.toFixed(2)}`;
+  return `Rp ${Math.round(idr).toLocaleString("id-ID")}`;
+}
 
 export function AdminPanelView() {
   const { data: me } = useMe();
@@ -22,6 +50,7 @@ export function AdminPanelView() {
     error,
     refetch,
   } = useAdminUsers(isAdmin);
+  const { data: usage, isPending: usagePending } = useAdminUsage(isAdmin);
   const createUser = useCreateUser();
 
   const [name, setName] = useState("");
@@ -29,6 +58,15 @@ export function AdminPanelView() {
   const [password, setPassword] = useState("");
   const [createdEmail, setCreatedEmail] = useState("");
   const [formError, setFormError] = useState("");
+  const [usdToIdrRate, setUsdToIdrRate] = useState<number>(DEFAULT_USD_TO_IDR);
+
+  const usageByUserId = useMemo(() => {
+    const map = new Map<string, UserTokenUsage>();
+    for (const item of usage?.by_user ?? []) {
+      map.set(item.user_id, item);
+    }
+    return map;
+  }, [usage]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -72,12 +110,96 @@ export function AdminPanelView() {
                 Admin panel
               </h1>
               <p className="text-xs text-muted-foreground mt-1">
-                Create and manage user accounts for the TrendLens workspace.
+                Create user accounts and monitor LLM token usage and IDR cost.
               </p>
             </div>
-            <div className="h-9 px-3 rounded-lg bg-card border border-border text-xs font-medium text-foreground inline-flex items-center gap-1.5">
-              <ShieldAlert className="h-3.5 w-3.5 text-[#F05223]" aria-hidden="true" />
-              <span>Admin role</span>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <div className="h-9 px-3 rounded-lg bg-card border border-border text-xs font-medium text-foreground inline-flex items-center gap-2">
+                <span className="text-muted-foreground">Kurs 1 USD = Rp</span>
+                <input
+                  type="number"
+                  min={1}
+                  step={100}
+                  aria-label="USD to IDR exchange rate"
+                  value={usdToIdrRate}
+                  onChange={(e) => {
+                    const next = Number(e.target.value);
+                    setUsdToIdrRate(Number.isFinite(next) && next > 0 ? next : DEFAULT_USD_TO_IDR);
+                  }}
+                  className="w-20 bg-secondary rounded px-1.5 py-0.5 text-xs font-mono tabular-nums text-foreground outline-none focus:ring-1 focus:ring-ring"
+                />
+              </div>
+              <div className="h-9 px-3 rounded-lg bg-card border border-border text-xs font-medium text-foreground inline-flex items-center gap-1.5">
+                <ShieldAlert className="h-3.5 w-3.5 text-[#F05223]" aria-hidden="true" />
+                <span>Admin role</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Token Usage Summary Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="bg-card rounded-2xl border border-border p-5 flex items-center justify-between gap-3">
+              <div className="space-y-1">
+                <p className="text-xs font-medium text-muted-foreground">
+                  Total tokens used
+                </p>
+                {usagePending ? (
+                  <Skeleton className="h-7 w-24" />
+                ) : (
+                  <p className="text-2xl font-semibold tracking-tight font-mono tabular-nums text-foreground">
+                    {formatNumber(usage?.total_tokens ?? 0)}
+                  </p>
+                )}
+                <p className="text-[11px] font-mono text-muted-foreground tabular-nums">
+                  In {formatNumber(usage?.total_prompt_tokens ?? 0)} / Out{" "}
+                  {formatNumber(usage?.total_completion_tokens ?? 0)}
+                </p>
+              </div>
+              <div className="h-10 w-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center shrink-0">
+                <Cpu className="h-4 w-4" aria-hidden="true" />
+              </div>
+            </div>
+
+            <div className="bg-card rounded-2xl border border-border p-5 flex items-center justify-between gap-3">
+              <div className="space-y-1">
+                <p className="text-xs font-medium text-muted-foreground">
+                  Total research runs
+                </p>
+                {usagePending ? (
+                  <Skeleton className="h-7 w-16" />
+                ) : (
+                  <p className="text-2xl font-semibold tracking-tight font-mono tabular-nums text-foreground">
+                    {formatNumber(usage?.total_runs ?? 0)}
+                  </p>
+                )}
+                <p className="text-[11px] text-muted-foreground">
+                  Across {users?.length ?? 0} accounts
+                </p>
+              </div>
+              <div className="h-10 w-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center shrink-0">
+                <Activity className="h-4 w-4" aria-hidden="true" />
+              </div>
+            </div>
+
+            <div className="bg-card rounded-2xl border border-border p-5 flex items-center justify-between gap-3">
+              <div className="space-y-1">
+                <p className="text-xs font-medium text-muted-foreground">
+                  Estimated cost (IDR)
+                </p>
+                {usagePending ? (
+                  <Skeleton className="h-7 w-28" />
+                ) : (
+                  <p className="text-2xl font-semibold tracking-tight font-mono tabular-nums text-foreground">
+                    {formatIdr(usage?.total_estimated_cost_usd ?? 0, usdToIdrRate)}
+                  </p>
+                )}
+                <p className="text-[11px] font-mono text-muted-foreground tabular-nums">
+                  {formatUsd(usage?.total_estimated_cost_usd ?? 0)} USD (gpt-4o-mini)
+                </p>
+              </div>
+              <div className="h-10 w-10 rounded-full bg-[#F05223] text-white flex items-center justify-center shrink-0">
+                <Coins className="h-4 w-4" aria-hidden="true" />
+              </div>
             </div>
           </div>
 
@@ -217,28 +339,46 @@ export function AdminPanelView() {
                 <div className="divide-y divide-border">
                   {users.map((u) => {
                     const isAdminItem = u.role === "admin";
+                    const userUsage = usageByUserId.get(u.id);
+                    const tokens = userUsage?.total_tokens ?? 0;
+                    const runs = userUsage?.runs_count ?? 0;
+                    const costUsd = userUsage?.estimated_cost_usd ?? 0;
                     return (
                       <div
                         key={u.id}
-                        className="py-3.5 flex items-center justify-between gap-4"
+                        className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                       >
                         <div className="min-w-0">
-                          <p className="text-[13px] font-semibold text-foreground truncate">
-                            {u.name}
-                          </p>
+                          <div className="flex items-center gap-2">
+                            <p className="text-[13px] font-semibold text-foreground truncate">
+                              {u.name}
+                            </p>
+                            <span
+                              className={`px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide shrink-0 ${
+                                isAdminItem
+                                  ? "bg-[#F05223]/10 text-[#C2410C] dark:text-[#F05223]"
+                                  : "bg-secondary text-muted-foreground"
+                              }`}
+                            >
+                              {u.role}
+                            </span>
+                          </div>
                           <p className="text-xs text-muted-foreground truncate">
                             {u.email}
                           </p>
                         </div>
-                        <span
-                          className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold uppercase tracking-wide shrink-0 ${
-                            isAdminItem
-                              ? "bg-[#F05223]/10 text-[#C2410C] dark:text-[#F05223]"
-                              : "bg-secondary text-muted-foreground"
-                          }`}
-                        >
-                          {u.role}
-                        </span>
+
+                        <div className="sm:text-right shrink-0 space-y-0.5">
+                          <p className="text-xs font-mono tabular-nums font-semibold text-foreground">
+                            {formatNumber(tokens)} tokens{" "}
+                            <span className="text-muted-foreground font-normal">
+                              ({runs} runs)
+                            </span>
+                          </p>
+                          <p className="text-[11px] font-mono tabular-nums text-muted-foreground">
+                            {formatIdr(costUsd, usdToIdrRate)} ({formatUsd(costUsd)})
+                          </p>
+                        </div>
                       </div>
                     );
                   })}

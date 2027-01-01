@@ -6,6 +6,7 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
+	"trendlens-core/internal/dto"
 	"trendlens-core/internal/model"
 )
 
@@ -15,6 +16,7 @@ type ResearchRepository interface {
 	GetReportsByUserID(ctx context.Context, userID uuid.UUID, limit, offset int) ([]model.ResearchReport, error)
 	GetReportByID(ctx context.Context, id uuid.UUID) (*model.ResearchReport, error)
 	GetAllIdeasByUserID(ctx context.Context, userID uuid.UUID, limit, offset int) ([]model.ContentIdea, int64, error)
+	GetTokenUsageSummary(ctx context.Context) ([]dto.UserTokenUsage, error)
 }
 
 type researchRepository struct {
@@ -93,4 +95,24 @@ func (r *researchRepository) GetAllIdeasByUserID(ctx context.Context, userID uui
 	}
 
 	return ideas, total, nil
+}
+
+func (r *researchRepository) GetTokenUsageSummary(ctx context.Context) ([]dto.UserTokenUsage, error) {
+	var rows []dto.UserTokenUsage
+	err := r.db.WithContext(ctx).
+		Model(&model.ResearchReport{}).
+		Select(
+			"user_id::text AS user_id, " +
+				"COUNT(*) AS runs_count, " +
+				"COALESCE(SUM(prompt_tokens), 0) AS prompt_tokens, " +
+				"COALESCE(SUM(completion_tokens), 0) AS completion_tokens, " +
+				"COALESCE(SUM(total_tokens), 0) AS total_tokens, " +
+				"COALESCE(SUM(estimated_cost_usd), 0) AS estimated_cost_usd",
+		).
+		Group("user_id").
+		Scan(&rows).Error
+	if err != nil {
+		return nil, err
+	}
+	return rows, nil
 }

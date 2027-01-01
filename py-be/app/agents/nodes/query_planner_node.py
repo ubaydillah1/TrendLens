@@ -55,7 +55,7 @@ def query_planner_node(state: ResearchAgentState) -> dict[str, Any]:
         api_key=api_key,
     )
 
-    structured_llm = llm.with_structured_output(SearchQueries)
+    structured_llm = llm.with_structured_output(SearchQueries, include_raw=True)
 
     news_items = state.get("tech_news_raw") or []
     if news_items:
@@ -75,7 +75,7 @@ def query_planner_node(state: ResearchAgentState) -> dict[str, Any]:
 
     chain = prompt | structured_llm
 
-    result: SearchQueries = chain.invoke(
+    response: dict[str, Any] = chain.invoke(
         {
             "niche": state["niche"],
             "user_positioning": state["user_positioning"],
@@ -83,4 +83,21 @@ def query_planner_node(state: ResearchAgentState) -> dict[str, Any]:
         }
     )
 
-    return {"search_queries": result.queries}
+    result: SearchQueries = response["parsed"]
+    raw_msg = response.get("raw")
+    usage_meta = getattr(raw_msg, "usage_metadata", None) or {}
+    prompt_tokens = int(usage_meta.get("input_tokens") or 0)
+    completion_tokens = int(usage_meta.get("output_tokens") or 0)
+    total_tokens = int(
+        usage_meta.get("total_tokens") or (prompt_tokens + completion_tokens)
+    )
+
+    prev_usage = state.get("token_usage") or {}
+    token_usage = {
+        "prompt_tokens": int(prev_usage.get("prompt_tokens") or 0) + prompt_tokens,
+        "completion_tokens": int(prev_usage.get("completion_tokens") or 0)
+        + completion_tokens,
+        "total_tokens": int(prev_usage.get("total_tokens") or 0) + total_tokens,
+    }
+
+    return {"search_queries": result.queries, "token_usage": token_usage}

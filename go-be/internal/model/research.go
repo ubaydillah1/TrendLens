@@ -17,14 +17,18 @@ type SourceNewsItem struct {
 }
 
 type ResearchReport struct {
-	ID              uuid.UUID                         `gorm:"type:uuid;primaryKey;default:gen_random_uuid()" json:"id"`
-	UserID          uuid.UUID                         `gorm:"type:uuid;index;not null" json:"user_id"`
-	Date            string                            `gorm:"index;not null" json:"date"`
-	TargetNiche     string                            `json:"target_niche"`
-	UserPositioning string                            `gorm:"type:text" json:"user_positioning"`
-	RawNews         datatypes.JSONSlice[SourceNewsItem] `gorm:"type:jsonb" json:"raw_news" swaggertype:"array,object"`
-	CreatedAt       time.Time                         `json:"created_at"`
-	UpdatedAt       time.Time                         `json:"updated_at"`
+	ID               uuid.UUID                         `gorm:"type:uuid;primaryKey;default:gen_random_uuid()" json:"id"`
+	UserID           uuid.UUID                         `gorm:"type:uuid;index;not null" json:"user_id"`
+	Date             string                            `gorm:"index;not null" json:"date"`
+	TargetNiche      string                            `json:"target_niche"`
+	UserPositioning  string                            `gorm:"type:text" json:"user_positioning"`
+	RawNews          datatypes.JSONSlice[SourceNewsItem] `gorm:"type:jsonb" json:"raw_news" swaggertype:"array,object"`
+	PromptTokens     int                               `gorm:"default:0" json:"prompt_tokens"`
+	CompletionTokens int                               `gorm:"default:0" json:"completion_tokens"`
+	TotalTokens      int                               `gorm:"default:0" json:"total_tokens"`
+	EstimatedCostUSD float64                           `gorm:"default:0" json:"estimated_cost_usd"`
+	CreatedAt        time.Time                         `json:"created_at"`
+	UpdatedAt        time.Time                         `json:"updated_at"`
 
 	Ideas []ContentIdea `gorm:"foreignKey:ReportID;constraint:OnDelete:CASCADE" json:"ideas"`
 }

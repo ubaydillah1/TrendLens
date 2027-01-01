@@ -140,6 +140,7 @@ func main() {
 			{
 				admin.POST("/users", userHandler.Register)
 				admin.GET("/users", userHandler.ListUsers)
+				admin.GET("/usage", researchHandler.GetAdminUsage)
 			}
 
 			research := protected.Group("/research")

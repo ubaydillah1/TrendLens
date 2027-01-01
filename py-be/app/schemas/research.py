@@ -55,6 +55,13 @@ class SourceNewsItem(BaseModel):
     comments_count: int = Field(default=0)
 
 
+class TokenUsage(BaseModel):
+    prompt_tokens: int = Field(default=0)
+    completion_tokens: int = Field(default=0)
+    total_tokens: int = Field(default=0)
+    estimated_cost_usd: float = Field(default=0.0)
+
+
 class DailyResearchReport(BaseModel):
     date: str = Field(description="ISO Date of generation")
     target_niche: str = Field(
@@ -69,6 +76,10 @@ class DailyResearchReport(BaseModel):
     raw_news: list[SourceNewsItem] = Field(
         default_factory=list,
         description="All fetched technical news stories that the AI read during synthesis",
+    )
+    token_usage: TokenUsage = Field(
+        default_factory=TokenUsage,
+        description="Aggregated LLM token usage and estimated USD cost for this synthesis run",
     )
 
 
