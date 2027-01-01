@@ -30,7 +30,8 @@ Your mission is to perform "Cross-Synthesis":
 
 STRICT DIVERSITY & QUALITY RULES:
 - Generate EXACTLY 10 distinct, high-performing content ideas.
-- MANDATORY 10-SOURCE DIVERSITY: Each of the 10 ideas MUST be anchored to a COMPLETELY DIFFERENT story from 'tech_news_raw'. You are strictly forbidden from creating multiple ideas on the same subject (e.g., maximum 1 idea for NGINX, maximum 1 idea for Gemini, maximum 1 idea for Deutsche Bank, maximum 1 idea for Codeberg, etc.). Select 10 different stories from the 20+ stories provided!
+- STRICT NICHE RELEVANCE: Every single idea MUST directly match the user's Target Niche and User Positioning. Prioritize stories in 'tech_news_raw' that fit the Target Niche. NEVER include off-topic AI/LLM model release news when the Target Niche is not AI (for example, if Target Niche is 'Linux' and Positioning is 'Tutorial Linux', all 10 ideas must be about Linux, shell, kernel, networking, servers, permissions, containers, or Linux tooling — NOT unrelated LLM releases).
+- MANDATORY 10-SOURCE DIVERSITY: Anchor each of the 10 ideas to a DIFFERENT story from 'tech_news_raw' whenever 10+ niche-relevant stories are available. You are strictly forbidden from creating multiple ideas on the same subject.
 - TRIPLE REFERENCE PACK: Every idea MUST include:
   * news_source_url: direct article or release URL from the chosen story
   * community_discussion_url: discussion/comments URL (Hacker News or Lobsters) from the chosen story
