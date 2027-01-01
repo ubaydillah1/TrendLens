@@ -30,9 +30,19 @@ class ResearchService:
             "user_positioning": request.user_positioning,
             "language": request.language,
         }
+        run_config = {
+            "run_name": f"trendlens:{request.niche}",
+            "tags": [request.language, "trendlens"],
+            "metadata": {
+                "niche": request.niche,
+                "language": request.language,
+            },
+        }
 
         # Run within threadpool to prevent blocking the async event loop during scraping
-        result = await asyncio.to_thread(research_graph.invoke, graph_input)
+        result = await asyncio.to_thread(
+            research_graph.invoke, graph_input, config=run_config
+        )
         report_data = result.get("final_report") or {}
 
         validated_report = DailyResearchReport.model_validate(report_data)
@@ -61,6 +71,14 @@ class ResearchService:
             "user_positioning": request.user_positioning,
             "language": request.language,
         }
+        run_config = {
+            "run_name": f"trendlens:{request.niche}",
+            "tags": [request.language, "trendlens", "stream"],
+            "metadata": {
+                "niche": request.niche,
+                "language": request.language,
+            },
+        }
 
         # Initial connection acknowledgement
         initial_event = {
@@ -70,7 +88,9 @@ class ResearchService:
         yield f"data: {json.dumps(initial_event)}\n\n"
 
         # Stream graph node transitions asynchronously
-        async for output in research_graph.astream(graph_input, stream_mode="updates"):
+        async for output in research_graph.astream(
+            graph_input, config=run_config, stream_mode="updates"
+        ):
             for node_name, state_update in output.items():
                 event_payload: dict[str, Any] = {
                     "step": node_name,

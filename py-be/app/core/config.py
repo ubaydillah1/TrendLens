@@ -20,6 +20,12 @@ class Settings(BaseSettings):
     )
     PORT: int = 8001
 
+    # Optional LangSmith observability (read by langsmith SDK via os.environ)
+    LANGSMITH_TRACING: bool = False
+    LANGSMITH_API_KEY: str = ""
+    LANGSMITH_PROJECT: str = "trendlens"
+    LANGSMITH_ENDPOINT: str = "https://api.smith.langchain.com"
+
     model_config = SettingsConfigDict(
         env_file=find_dotenv(),
         env_file_encoding="utf-8",
